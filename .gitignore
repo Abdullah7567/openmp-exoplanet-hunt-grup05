@@ -1,0 +1,11 @@
+# Üretilen ve indirilen veriler depoya konmaz
+*.lcb
+*.lcb.atlanan.txt
+*_gercek.csv
+*_toi.csv
+*_seri.csv
+kod/bls_seri
+mast_onbellek/
+inceleme/
+sonuc/
+__pycache__/
