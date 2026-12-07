@@ -445,3 +445,28 @@ rapor.pdf                                en çok 4 sayfa, aşağıdaki tablolarl
 Kaynak kod (`kod/`, `ortak/`, `sekil/*.py`) [MIT Lisansı](LICENSE) ile, ödev metni ve şekiller [CC BY 4.0](LICENSE-CC-BY-4.0.md) ile lisanslanmıştır. TESS verisinin kendisi bu lisansların kapsamında değildir; veri kullanımında [`VERI_KAYNAGI.md`](VERI_KAYNAGI.md) içindeki atıflar yapılmalıdır.
 
 Hazırlayan: İsmail Hakkı Turan, Ondokuz Mayıs Üniversitesi Bilgisayar Mühendisliği, 2026.
+
+
+## Grup ve veri seti tahsisi
+
+Veri setleri grup oluşma sırasına göre tahsis edilmektedir. Her grup, yalnızca kendi satırındaki dosyalarla çalışmalıdır (dosyalar [Drive klasöründedir](https://drive.google.com/drive/folders/19oTgUlT5caxayz8XfvqpnCJqI2KuR_c1?usp=drive_link), bil.omu linki).
+
+| Grup | Sözcü öğrenci no | Veri dosyaları |
+|---|---|---|
+| 01 | 23***490 | `grup01.lcb`, `grup01_tic.txt` |
+| 02 | 22***689 | `grup02.lcb`, `grup02_tic.txt` |
+| 03 | 23***491 | `grup03.lcb`, `grup03_tic.txt` |
+| 04 | 22***327 | `grup04.lcb`, `grup04_tic.txt` |
+| 05 | 23***021 | `grup05.lcb`, `grup05_tic.txt` |
+| 06 | 23***153 | `grup06.lcb`, `grup06_tic.txt` |
+| 07 | 21***612 | `grup07.lcb`, `grup07_tic.txt` |
+| 08 | 23***500 | `grup08.lcb`, `grup08_tic.txt` |
+| 09 | — | `grup09.lcb`, `grup09_tic.txt` |
+| 10 | — | `grup10.lcb`, `grup10_tic.txt` |
+| 11 | — | `grup11.lcb`, `grup11_tic.txt` |
+| 12 | — | `grup12.lcb`, `grup12_tic.txt` |
+| 13 | — | `grup13.lcb`, `grup13_tic.txt` |
+| 14 | — | `grup14.lcb`, `grup14_tic.txt` |
+| 15 | — | `grup15.lcb`, `grup15_tic.txt` |
+| 16 | — | `grup16.lcb`, `grup16_tic.txt` |
+| 17 | — | `grup17.lcb`, `grup17_tic.txt` |
