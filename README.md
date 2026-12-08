@@ -307,17 +307,75 @@ Sınıf sonunda üç ürün elde edilir:
 
 ## 9. Teslim ve notlandırma
 
-Teslim (grup deposunda):
+### 9.1. Grup deposu (fork)
+
+Her grup bu depodan alınan **public bir fork** üzerinde çalışır. Başka bir depo türü (template'ten kopya, private depo vb.) kabul edilmemektedir.
+
+1. Grup sözcüsü bu depoyu GitHub'da **Fork** düğmesiyle kendi hesabına kopyalar. Fork'un adı `openmp-exoplanet-hunt-grupNN` olarak verilmelidir (ör. `openmp-exoplanet-hunt-grup07`).
+2. Grup arkadaşları sözcü tarafından **Settings → Collaborators** üzerinden depoya eklenir. Öğretim üyesinin depoya eklenmesi gerekmemektedir.
+3. Her üye depoyu klonlar, kendi çalışmasını commit'ler ve push eder. Commit'lerin her üyenin kendi GitHub hesabıyla yapılması gerekmektedir; görev dağılımı commit geçmişinden de izlenmektedir.
+4. Ana depoda bir düzeltme yapıldığında fork sayfasındaki **Sync fork** düğmesiyle değişiklikler grup deposuna alınır.
+
+Public bir deponun fork'u private yapılamamaktadır; bu nedenle grup depoları çalışma süresince herkese açıktır. Tüm fork'lar ana deponun **Forks** sayfasında listelenmekte ve her birinin ana depoya göre farkı GitHub'ın **Compare** görünümüyle izlenmektedir.
+
+### 9.2. Teslim deposunun görünümü
+
+Teslim anında grup deposu aşağıdaki düzende olmalıdır. "←" ile işaretli dosyalar grup tarafından eklenir ya da doldurulur; işaretsiz dosyalar ana depodan geldiği gibi bırakılır.
 
 ```
-kod/bls_paralel.c, kod/Makefile          (seri sürüm ve yardımcılar değiştirilmeden)
-sonuc/olcumler.csv                       G1, G2, G3 için tüm ölçümler (bench.h)
-sonuc/D_adaylar.csv                      D kümesi çıktısı (paralel)
-sonuc/adaylar_grupNN_sXX.csv             gerçek dilim çıktısı
-sonuc/prova_grupNN.csv                   sentetik sınıf provası çıktısı
-inceleme/                                gruba atanan adayların doldurulmuş formları
-rapor.pdf                                en çok 4 sayfa, aşağıdaki tablolarla
+openmp-exoplanet-hunt-grupNN/            (forked from Omu-Ceng-Research/openmp-exoplanet-hunt)
+├── README.md                            ödev metni (değiştirilmez)
+├── RAPOR.md                          ←  şablondan doldurulan rapor
+├── OLCUM_KURALLARI.md, VERI_KAYNAGI.md, LICENSE*
+├── ortak/bench.h                        ölçüm düzeneği (değiştirilmez)
+├── kod/
+│   ├── bls_seri.c                       seri referans (değiştirilmez)
+│   ├── bls_paralel.c                 ←  grubun paralel sürümü
+│   ├── Makefile                      ←  bls_paralel hedefi eklenir
+│   └── *.py                             yardımcı araçlar (değiştirilmez)
+├── sonuc/                            ←
+│   ├── olcumler.csv                     G1, G2, G3 için tüm ölçümler (bench.h)
+│   ├── D_adaylar.csv                    D kümesi çıktısı (paralel)
+│   ├── adaylar_grupNN_s61.csv           gerçek dilim çıktısı
+│   └── prova_grupNN.csv                 sentetik sınıf provası çıktısı
+├── inceleme/                         ←  gruba atanan adayların doldurulmuş formları
+└── sekil/                            ←  ödevin şekillerine ek olarak raporda kullanılan grafikler
 ```
+
+- **Rapor:** PDF olarak değil, [`RAPOR.md`](RAPOR.md) şablonu doldurularak yazılır. Bölüm 10'daki tablolar şablonda boş olarak hazır bulunmaktadır.
+- **Veri:** Veri paketleri (`*.lcb`), MAST önbelleği ve derlenmiş programlar depoya konmaz; `.gitignore` bunları dışarıda bırakmaktadır.
+- **Değiştirilmeyen dosyalar:** `bls_seri.c`, `bench.h` ve yardımcı araçlarda yapılan değişiklikler Compare görünümünde fark edilmekte ve ölçümün geçersiz sayılmasına yol açmaktadır.
+- **Kişisel veri:** Depo public olduğundan öğrenci numaraları yalnızca ilk 2 ve son 3 hanesiyle (ör. 23\*\*\*490) yazılmalıdır.
+
+### 9.3. Grup videosu
+
+Grup tarafından çevrim içi bir toplantıda (Google Meet, Zoom vb.) 3–4 dakikalık bir video kaydedilir. Kayıt boyunca tüm üyelerin kamerası açık olmalı ve üyeler sırayla söz almalıdır. Şekil ve tablolar için ekran paylaşımı kullanılabilir. Video aşağıdaki akışla hazırlanmalıdır:
+
+| Bölüm | Süre | İçerik |
+|---|---|---|
+| Tanışma | ≈ 45 sn | Her üye adını ve soyadını, teknik ilgi alanlarını ve grupta üstlendiği adımları (Z/İ) anlatır. |
+| Problem | ≈ 30 sn | Geçiş yönteminin ve BLS'nin kısa özeti; problemin neden paralelleştirmeye uygun olduğu. |
+| Strateji | ≈ 60 sn | Z4 kararı: seçilen strateji ve diğer stratejilerin hangi girdide neden geride kaldığı. En az bir hızlanma grafiği gösterilir. |
+| Sonuçlar | ≈ 45 sn | G2'de p = P_fiz hızlanması, D kümesindeki geri bulma oranı, dilimdeki güçlü aday sayısı ve bir adayın tanı şekli. |
+| Kapanış | ≈ 30 sn | En çok zorlanılan nokta ve çalışmadan öğrenilenler. |
+
+Her üye en az iki bölümde söz almalıdır; konuşma süreleri üyeler arasında yaklaşık eşit olmalıdır. Video grup sözcüsünün bil.omu Drive alanına yüklenir ve paylaşım ayarı "Ondokuz Mayıs Üniversitesi içindeki bağlantıya sahip herkes" olarak yapılır. Linki yalnızca teslim formu üzerinden gönderilir. Üyelerin görüntüsünü içerdiği için video linki public depoya ve `RAPOR.md`'ye konmamalıdır.
+
+**İngilizce sunum yapan gruplara bonus puan verilecektir.**
+
+### 9.4. Gönderim
+
+Son teslim tarihinde grup sözcüsü tarafından bil.omu Google Classroom'daki teslim formu doldurulur. Formda üç bilgi istenmektedir:
+
+1. Grup deposunun linki (ör. `github.com/kullanici/openmp-exoplanet-hunt-grup07`),
+2. Teslim edilen son commit'in hash'i (ör. `a1b2c3d`),
+3. Grup videosunun linki.
+
+Değerlendirme yalnızca formda bildirilen commit üzerinden yapılmaktadır; sonraki commit'ler dikkate alınmaz. Commit hash'i GitHub'da deponun ana sayfasındaki son commit satırında ya da `git log -1 --format=%h` komutuyla görülmektedir.
+
+Gruplar arasında fikir alışverişi serbesttir; başka bir gruptan alınan fikir ya da kod parçası `RAPOR.md`'nin 9. bölümünde belirtilmelidir. Savunmada her öğrenci kendi yazdığı kodu açıklayabilmelidir.
+
+### 9.5. Notlandırma
 
 | Bileşen | Ağırlık | Nasıl ölçülür |
 |---|---|---|
@@ -326,6 +384,8 @@ rapor.pdf                                en çok 4 sayfa, aşağıdaki tablolarl
 | Kısa rapor | %20 | Tablolar eksiksiz; Z4 kararının ölçümle gerekçesi; inceleme formlarının özeni |
 
 ## 10. Doldurulacak tablolar
+
+Aşağıdaki tablolar [`RAPOR.md`](RAPOR.md) şablonunda da yer almaktadır; doldurma işlemi orada yapılır.
 
 **Tablo 1. Ölçüm ortamı**
 

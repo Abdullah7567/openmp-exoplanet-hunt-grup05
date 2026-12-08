@@ -5,7 +5,6 @@
 *_toi.csv
 *_seri.csv
 kod/bls_seri
+kod/bls_paralel
 mast_onbellek/
-inceleme/
-sonuc/
 __pycache__/
