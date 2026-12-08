@@ -270,12 +270,28 @@ static void yildiz_ara(const Yildiz *y, const Ayar *a, Aday *c)
 
     /* TODO(OpenMP) [iç paralellik]: periyot döngüsünü paralelleştirin. Tampon her thread'e
      * özel olmalı (paralel bölgenin içinde ayırın). sr[k] her k için bağımsızdır. */
+        /* Bu tampon, aşağıdaki son periyot hesabı için kalıyor. */
     Tampon tb = { malloc((size_t)(nbmax + kmax + 2) * sizeof(double)),
                   malloc((size_t)(nbmax + kmax + 2) * sizeof(double)) };
-    for (int k = 0; k < nf; k++) {
-        double P = 1.0 / (fmin * exp(k * lnadim));
-        int j, d; double s, r;
-        sr[k] = sqrt(bls_periyot(tt, x, m, P, a, &tb, &j, &d, &s, &r));
+
+    #pragma omp parallel
+    {
+        Tampon yerel = {
+            malloc((size_t)(nbmax + kmax + 2) * sizeof(double)),
+            malloc((size_t)(nbmax + kmax + 2) * sizeof(double))
+        };
+
+        #pragma omp for schedule(dynamic,16)
+        for (int k = 0; k < nf; k++) {
+            double P = 1.0 / (fmin * exp(k * lnadim));
+            int j, d;
+            double s, r;
+            sr[k] = sqrt(bls_periyot(
+                tt, x, m, P, a, &yerel, &j, &d, &s, &r));
+        }
+
+        free(yerel.S);
+        free(yerel.C);
     }
 
     /* Spektrum düzeltme: SR(P) uzun periyotlara doğru yükselir (daha çok faz denemesi, daha az
@@ -285,9 +301,11 @@ static void yildiz_ara(const Yildiz *y, const Ayar *a, Aday *c)
     int na = (nf - 1) / SPEKTRUM_ADIM + 1;
     double *med = malloc((size_t)na * sizeof(double));
     double *srd = malloc((size_t)nf * sizeof(double));
+    #pragma omp parallel
     {
         double *tp = malloc((2 * SPEKTRUM_YARIM + 1) * sizeof(double));
-        for (int q = 0; q < na; q++) {
+        #pragma omp for schedule(static)
+	for (int q = 0; q < na; q++) {
             int k = q * SPEKTRUM_ADIM;
             int lo = k - SPEKTRUM_YARIM < 0 ? 0 : k - SPEKTRUM_YARIM;
             int hi = k + SPEKTRUM_YARIM >= nf ? nf - 1 : k + SPEKTRUM_YARIM;
@@ -296,6 +314,7 @@ static void yildiz_ara(const Yildiz *y, const Ayar *a, Aday *c)
         }
         free(tp);
     }
+    #pragma omp parallel for schedule(static)
     for (int k = 0; k < nf; k++) {
         int q = k / SPEKTRUM_ADIM;
         double w = (double)(k - q * SPEKTRUM_ADIM) / SPEKTRUM_ADIM;
@@ -338,7 +357,7 @@ static void hepsini_isle(void *arg)
     Is *is = arg;
     /* TODO(OpenMP) [dış paralellik]: yıldız döngüsü. Yıldızların nokta sayısı 1.000 ile 55.000
      * arasında değişir ve maliyet ~ n × periyot sayısıdır: hangi schedule? */
-    #pragma omp parallel for schedule(runtime)
+    // #pragma omp parallel for schedule(runtime)
     for (int k = 0; k < is->m; k++)
         yildiz_ara(&is->y[k], is->a, &is->c[k]);
 }
