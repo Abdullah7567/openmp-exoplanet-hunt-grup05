@@ -1,6 +1,6 @@
 # Ötegezegen Avı: Grup NN Raporu
 
-> Bu dosya bir şablondur. Köşeli parantez içindeki açıklamalar silinip yerine grubun metni yazılmalıdır. Tablolar dışındaki metin toplamda en çok 1500 kelime olmalıdır. Şekiller `sekil/` klasörüne konmalı ve rapora `![Şekil 1](sekil/...)` biçiminde eklenmelidir.
+> Bu dosya bir şablondur. Köşeli parantez içindeki açıklamalar silinip yerine grubun metni yazılmaktadır. Tablolar dışındaki metin toplamda en çok 1500 kelimeyle sınırlıdır. Şekiller `sekil/` klasörüne konmakta ve rapora `![Şekil 1](sekil/...)` biçiminde eklenmektedir.
 
 | Alan | Değer |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 2. Paralelleştirme stratejisi
 
-[Z1–Z4 adımlarının nasıl gerçeklendiği anlatılmalıdır. Z4 kararı ölçümle gerekçelendirilmelidir: hangi strateji neden seçilmiştir, diğerleri hangi girdide neden geride kalmıştır. Yapılan ileri adımlar (İ1–İ5) belirtilmelidir.]
+[Z1–Z4 adımlarının nasıl gerçeklendiği anlatılmaktadır. Z4 kararı ölçümle gerekçelendirilmektedir: hangi strateji neden seçilmiştir, diğerleri hangi girdide neden geride kalmıştır. Yapılan ileri adımlar (İ1–İ5) belirtilmektedir.]
 
 ## 3. Ölçüm ortamı
 
@@ -135,4 +135,4 @@
 
 ## 9. Hazır kod ve yapay zekâ beyanı
 
-[Hazır koddan ya da yapay zekâ araçlarından alınan her parça burada belirtilmelidir: hangi dosya, hangi kısım, hangi araç. Kullanılmadıysa "Kullanılmamıştır." yazılmalıdır.]
+[Hazır koddan ya da yapay zekâ araçlarından alınan her parça burada belirtilmektedir: hangi dosya, hangi kısım, hangi araç. Kullanılmadıysa "Kullanılmamıştır." yazılmaktadır.]

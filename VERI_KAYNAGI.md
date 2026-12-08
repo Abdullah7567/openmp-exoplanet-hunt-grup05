@@ -54,7 +54,7 @@ python3 lcb.py grup07.lcb
 
 ## Atıf ve teşekkür
 
-Bu veri kullanılarak hazırlanan rapor, sunum ve yayınlarda aşağıdaki atıflar yapılmalıdır:
+Bu veri kullanılarak hazırlanan rapor, sunum ve yayınlarda aşağıdaki atıflar yapılmaktadır:
 
 - *This work includes data collected by the TESS mission. Funding for the TESS mission is provided by NASA's Science Mission Directorate.*
 - TESS SPOC 2 dakikalık ışık eğrileri, MAST: doi:10.17909/t9-nmc8-f686
