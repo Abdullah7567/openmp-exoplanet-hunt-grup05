@@ -2,8 +2,6 @@
 
 | | |
 |---|---|
-| **Ödev türü** | Kolektif: tüm gruplarda aynı kod paralelleştirilir, her grup tarafından farklı bir veri dilimi işlenir |
-| **Zorluk** | Orta |
 | **Anahtar OpenMP yapıları** | `parallel for` + `schedule(dynamic)`, thread-özel tamponlar, `reduction`, `declare reduction`, iç içe paralellik ya da `task` + `taskloop`, `simd` |
 | **Temel ölçüt** | Süre (s), hızlanma, yıldız/s; geri bulma oranı |
 | **Ortak ürün** | Sınıfın TESS aday kataloğu, bilinen TOI listesiyle çapraz eşleştirme, inceleme formları |
@@ -13,45 +11,45 @@
 
 Bu ödev için astronomi bilgisi gerekmemektedir. Aşağıdaki bilgiler yeterlidir.
 
-**Uzak bir yıldızın gezegeninin görülmesi.** Gezegen doğrudan görülemez. Gezegen çok küçük ve çok sönüktür, yıldızın ışığı içinde kaybolur. Ama gezegenin yörüngesi Dünya'dan bakış doğrultusuna denk geliyorsa gezegen her turda yıldızın önünden geçer ve ışığının küçük bir bölümünü bir süre keser. Uzaktaki bir sokak lambasının önünden bir sineğin geçtiği düşünülebilir: sinek görülmez, ama lamba bir anlığına çok az kararır. Buna **geçiş** (transit) denir.
+**Uzak bir yıldızın gezegeninin görülmesi.** Gezegen doğrudan görülememektedir. Gezegen çok küçük ve çok sönüktür, yıldızın ışığı içinde kaybolmaktadır. Ama gezegenin yörüngesi Dünya'dan bakış doğrultusuna denk geliyorsa gezegen her turda yıldızın önünden geçmektedir ve ışığının küçük bir bölümünü bir süre kesmektedir. Uzaktaki bir sokak lambasının önünden bir sineğin geçtiği düşünülebilir: sinek görülmemektedir, ama lamba bir anlığına çok az kararmaktadır. Buna **geçiş** (transit) denilmektedir.
 
 ![Animasyon 1: geçiş](sekil/gecis.gif)
 
-*Animasyon 1. Geçiş. Üstte yıldızın büyütülmüş çizimi, altta teleskobun ölçtüğü toplam ışık yer almaktadır. Gezegen yıldızın diskine girdiğinde ışık azalır, diskten çıktığında eski düzeyine döner. Yıldızın kenarları ortasından daha sönük olduğu için çukurun kenarları yuvarlaktır. Gösterim amacıyla gezegen büyütülmüştür (%6); gerçek gezegenlerde azalma %0,01–1 arasındadır.*
+*Animasyon 1. Geçiş. Üstte yıldızın büyütülmüş çizimi, altta teleskobun ölçtüğü toplam ışık yer almaktadır. Gezegen yıldızın diskine girdiğinde ışık azalmaktadır, diskten çıktığında eski düzeyine dönmektedir. Yıldızın kenarları ortasından daha sönük olduğu için çukurun kenarları yuvarlaktır. Gösterim amacıyla gezegen büyütülmüştür (%6); gerçek gezegenlerde azalma %0,01–1 arasındadır.*
 
-**Kararmanın büyüklüğü.** Jüpiter büyüklüğündeki bir gezegen yıldızın ışığını yaklaşık %1, Dünya büyüklüğündeki bir gezegen yaklaşık %0,01 azaltır. Kararma birkaç saat sürer ve gezegenin "yılı" (yörünge periyodu) dolunca aynen yinelenir. Bu ödevde aranan periyotlar 0,5 ile 13 gün arasıdır.
+**Kararmanın büyüklüğü.** Jüpiter büyüklüğündeki bir gezegen yıldızın ışığını yaklaşık %1, Dünya büyüklüğündeki bir gezegen yaklaşık %0,01 azaltır. Kararma birkaç saat sürmektedir ve gezegenin "yılı" (yörünge periyodu) dolunca aynen yinelenmektedir. Bu ödevde aranan periyotlar 0,5 ile 13 gün arasıdır.
 
-**Verinin kaynağı.** NASA'nın TESS uydusu gökyüzünü parça parça taramaktadır. Her parçaya (**sektör**) yaklaşık 27 gün bakmakta ve seçilmiş binlerce yıldızın parlaklığını 2 dakikada bir ölçmektedir. Bir yıldızın zamana karşı parlaklık listesine **ışık eğrisi** denir. Bu ödevde kullanılan veri yalnızca budur: her yıldız için yaklaşık 15.000 satırlık `(zaman, parlaklık)` listesi. Görüntü (fotoğraf) bulunmamaktadır.
+**Verinin kaynağı.** NASA'nın TESS uydusu gökyüzünü parça parça taramaktadır. Her parçaya (**sektör**) yaklaşık 27 gün bakmakta ve seçilmiş binlerce yıldızın parlaklığını 2 dakikada bir ölçmektedir. Bir yıldızın zamana karşı parlaklık listesine **ışık eğrisi** denilmektedir. Bu ödevde kullanılan veri yalnızca budur: her yıldız için yaklaşık 15.000 satırlık `(zaman, parlaklık)` listesi. Görüntü (fotoğraf) bulunmamaktadır.
 
-**Geçişlerin gözle bulunamaması.** Aşağıdaki şekilde gerçek TESS verisinden üç yıldız yer almaktadır. (a)'daki büyük gezegenin geçişleri ham veride bile görülür. (b)'deki küçük gezegenin geçişleri gürültünün ve yıldızın kendi dalgalanmasının içinde kaybolur. Elle bakarak bulunamaz.
+**Geçişlerin gözle bulunamaması.** Aşağıdaki şekilde gerçek TESS verisinden üç yıldız yer almaktadır. (a)'daki büyük gezegenin geçişleri ham veride bile görülmektedir. (b)'deki küçük gezegenin geçişleri gürültünün ve yıldızın kendi dalgalanmasının içinde kaybolmaktadır. Elle bakarak bulunamamaktadır.
 
 ![Gerçek TESS verisi](sekil/gercek_veri.png)
 
-*Şekil 0. Gerçek TESS verisi (sektör 61). Sol: ham ışık eğrisi; gri noktalar 2 dakikalık ölçümler, siyah noktalar 30 dakikalık ortalamalar. Sağ: aynı veri, bulunan periyotla katlanmış. (a) Büyük gezegen: geçişler gözle de görülür. (b) Küçük gezegen: ham veride görünmez, katlandığında kutu biçimli düşüş açıkça çıkar. (c) Gezegeni olmayan yıldız: katlanmış eğride yalnızca gürültü vardır. (a) ve (b) satırlarındaki periyotlar bu ödevin seri koduyla bulunmuştur; katalog değerleriyle binde bir duyarlıkta aynıdır.*
+*Şekil 0. Gerçek TESS verisi (sektör 61). Sol: ham ışık eğrisi; gri noktalar 2 dakikalık ölçümler, siyah noktalar 30 dakikalık ortalamalar. Sağ: aynı veri, bulunan periyotla katlanmış. (a) Büyük gezegen: geçişler gözle de görülmektedir. (b) Küçük gezegen: ham veride görünmemektedir, katlandığında kutu biçimli düşüş açıkça çıkmaktadır. (c) Gezegeni olmayan yıldız: katlanmış eğride yalnızca gürültü vardır. (a) ve (b) satırlarındaki periyotlar bu ödevin seri koduyla bulunmuştur; katalog değerleriyle binde bir duyarlıkta aynıdır.*
 
-**Katlama hilesi.** Periyodun bilindiği varsayılsın, örneğin 6,27 gün. Işık eğrisi 6,27 günlük parçalara kesilir ve parçalar üst üste konur. Tüm geçişler aynı yere düşer ve birbirini güçlendirir, gürültü ise rastgele olduğu için ortalamada söner. Şekildeki sağ sütun budur. Bu işleme **katlama** denir.
+**Katlama hilesi.** Periyodun bilindiği varsayılsın, örneğin 6,27 gün. Işık eğrisi 6,27 günlük parçalara kesilmektedir ve parçalar üst üste konmaktadır. Tüm geçişler aynı yere düşmektedir ve birbirini güçlendirmektedir, gürültü ise rastgele olduğu için ortalamada sönmektedir. Şekildeki sağ sütun budur. Bu işleme **katlama** denilmektedir.
 
 ![Animasyon 2: katlama](sekil/katlama.gif)
 
 *Animasyon 2. Katlama, gerçek TESS verisi (π Mensae c, sektör 61). Üstte ışık eğrisi 6,27 günlük parçalara ayrılmaktadır; ham veride geçişler gürültü içinde seçilememektedir. Altta parçalar tek tek üst üste konmakta ve siyah çizgi ortalamayı göstermektedir. Her yeni parçayla binde 0,3'lük çukur daha belirgin hâle gelmektedir.*
 
-**Periyot bilinmediğinde.** Tüm olası periyotlar denenir. Box Least Squares (**BLS**) algoritması bunu yapar:
+**Periyot bilinmediğinde.** Tüm olası periyotlar denenmektedir. Box Least Squares (**BLS**) algoritması bunu yapmaktadır:
 
-1. 0,5 ile 13 gün arasında yaklaşık 17.000 deneme periyodu seçilir.
-2. Her deneme periyodunda ışık eğrisi katlanır.
-3. Katlanmış eğride "kutu biçimli bir çukur" aranır: her olası başlangıç noktası ve her olası süre (1–6 saat) denenir.
-4. Her periyot için en iyi çukurun ne kadar belirgin olduğu bir puana dönüşür.
-5. En yüksek puanlı periyot o yıldızın adayıdır. Bu puan diğer periyotların puanlarından ne kadar sıyrılıyorsa (**SDE**), sinyal o kadar güvenilirdir. Bu ödevde SDE ≥ 7 "aday" sayılır.
+1. 0,5 ile 13 gün arasında yaklaşık 17.000 deneme periyodu seçilmektedir.
+2. Her deneme periyodunda ışık eğrisi katlanmaktadır.
+3. Katlanmış eğride "kutu biçimli bir çukur" aranmaktadır: her olası başlangıç noktası ve her olası süre (1–6 saat) denenmektedir.
+4. Her periyot için en iyi çukurun ne kadar belirgin olduğu bir puana dönüşmektedir.
+5. En yüksek puanlı periyot o yıldızın adayıdır. Bu puan diğer periyotların puanlarından ne kadar sıyrılıyorsa (**SDE**), sinyal o kadar güvenilirdir. Bu ödevde SDE ≥ 7 "aday" sayılmaktadır.
 
-Doğru periyotta tüm geçişler üst üste gelir ve derin bir çukur oluşur. Yanlış periyotta geçişler faza dağılır ve çukur kaybolur.
+Doğru periyotta tüm geçişler üst üste gelmektedir ve derin bir çukur oluşmaktadır. Yanlış periyotta geçişler faza dağılmaktadır ve çukur kaybolmaktadır.
 
 ![Animasyon 3: BLS taraması](sekil/bls_tarama.gif)
 
 *Animasyon 3. BLS taraması, aynı gerçek veri. Üstte o anki deneme periyoduyla katlanmış eğri, altta o ana kadar denenen periyotların puanları yer almaktadır. Yanlış periyotlarda geçişler fazın farklı yerlerine dağılmaktadır. 6,27 günde tüm geçişler sıfır fazında üst üste gelmekte ve puan grafiğinde en yüksek tepe oluşmaktadır. Daha küçük tepeler, gerçek periyodun kesirlerinde ve katlarında (harmoniklerde) ortaya çıkan yan etkilerdir. Gösterimde 1–10 gün aralığı ve hazır bir BLS uygulaması (`astropy`) kullanılmıştır; ödevdeki kod aynı işi 0,5–13 gün aralığında yapmaktadır.*
 
-**Bilgisayar mühendisliğinin payı: iş yükü.** Bir yıldız için yaklaşık 17.000 periyot × 15.000 nokta, yani yüz milyonlarca işlem gerekir. Bir sektörde 12.000'den fazla yıldız bulunmaktadır. Seri kod tüm sektörü bir dizüstünde yaklaşık 8 saatte bitirir. Ödevde yapılması beklenen, bu kodun OpenMP ile çok çekirdeğe yayılmasıdır. Astronomi kısmı hazırdır; algoritmanın seri hâli `kod/bls_seri.c` içindedir ve doğru çalışır.
+**Bilgisayar mühendisliğinin payı: iş yükü.** Bir yıldız için yaklaşık 17.000 periyot × 15.000 nokta, yani yüz milyonlarca işlem gerekmektedir. Bir sektörde 12.000'den fazla yıldız bulunmaktadır. Seri kod tüm sektörü bir dizüstünde yaklaşık 8 saatte bitirmektedir. Ödevde yapılması beklenen, bu kodun OpenMP ile çok çekirdeğe yayılmasıdır. Astronomi kısmı hazırdır; algoritmanın seri hâli `kod/bls_seri.c` içindedir ve doğru çalışmaktadır.
 
-**Sınıf olarak elde edilecek sonuç.** Her grup tarafından sektörün farklı bir dilimi (yaklaşık 720 yıldız) işlenir. Sonuçlar tek bir aday listesinde birleşir ve bilinen adaylarla karşılaştırılır. Bilinen listede olmayan, güçlü ve hatalı ölçüm belirtisi göstermeyen bir sinyal, şimdiye kadar fark edilmemiş bir gezegen adayı olabilir. Bunun sık gerçekleşmesi beklenmemektedir; gerçekleşirse aday öğretim üyesi tarafından kontrol edilir ve uygun kanala bildirilir (bkz. §7).
+**Sınıf olarak elde edilecek sonuç.** Her grup tarafından sektörün farklı bir dilimi (yaklaşık 720 yıldız) işlenmektedir. Sonuçlar tek bir aday listesinde birleşmektedir ve bilinen adaylarla karşılaştırılmaktadır. Bilinen listede olmayan, güçlü ve hatalı ölçüm belirtisi göstermeyen bir sinyal, şimdiye kadar fark edilmemiş bir gezegen adayı olabilir. Bunun sık gerçekleşmesi beklenmemektedir; gerçekleşirse aday ek denetimlerden geçirilmekte ve uygun kanala bildirilir (bkz. §7).
 
 **Sözlük**
 
@@ -65,7 +63,7 @@ Doğru periyotta tüm geçişler üst üste gelir ve derin bir çukur oluşur. Y
 | BLS | Box Least Squares: tüm deneme periyotlarında kutu biçimli çukur arayan algoritma |
 | SDE | Sinyalin, diğer periyotların puanlarına göre ne kadar sıyrıldığı; ≥ 7 ise aday |
 | TESS | NASA'nın 2018'den beri çalışan gezegen arama uydusu |
-| Sektör | TESS'in 27 gün boyunca baktığı gök parçası; her sektör bir numara taşır |
+| Sektör | TESS'in 27 gün boyunca baktığı gök parçası; her sektör bir numara taşımaktadır |
 | TIC | TESS Input Catalog: her yıldızın kimlik numarası (TIC 261136679 gibi) |
 | TOI | TESS Object of Interest: TESS ekibinin bulduğu bilinen aday listesi |
 | BTJD | Zaman birimi: gün cinsinden, TESS'e göre kaydırılmış Julian tarihi |
@@ -76,9 +74,9 @@ Bundan sonraki bölümlerde aynı konu teknik dille ve formüllerle anlatılmakt
 
 ## 1. Neden bu problem
 
-Bir gezegen yıldızının önünden geçerken yıldızın parlaklığını kısa bir süre için az miktarda düşürür. Jüpiter boyutlu bir gezegen Güneş benzeri bir yıldızda yaklaşık %1, Dünya boyutlu bir gezegen ise yaklaşık %0,01 düşüş yaratır. Geçiş birkaç saat sürer ve gezegenin her yörünge turunda yinelenir. NASA'nın TESS uydusu (Transiting Exoplanet Survey Satellite) 2018'den bu yana gökyüzünü yaklaşık 27 günlük "sektörler" hâlinde taramaktadır. Seçilmiş on binlerce yıldızın parlaklığını 2 dakikada bir, görüş alanındaki tüm yıldızları ise tam çerçeve görüntülerinde (FFI) 10 dakika ile 3 dakika 20 saniye aralıklarla ölçmektedir (ilk iki yılda 30 dakika). Bu ölçümlerden elde edilen zaman serilerine *ışık eğrisi* denir. Bunlar MAST arşivinde herkese açıktır. TESS ekibi bu verilerden binlerce "TESS ilgi nesnesi" (TOI) adayı çıkarmıştır. Adayların bir bölümü sonradan gezegen olarak doğrulanmıştır.
+Bir gezegen yıldızının önünden geçerken yıldızın parlaklığını kısa bir süre için az miktarda düşürmektedir. Jüpiter boyutlu bir gezegen Güneş benzeri bir yıldızda yaklaşık %1, Dünya boyutlu bir gezegen ise yaklaşık %0,01 düşüş yaratır. Geçiş birkaç saat sürmektedir ve gezegenin her yörünge turunda yinelenmektedir. NASA'nın TESS uydusu (Transiting Exoplanet Survey Satellite) 2018'den bu yana gökyüzünü yaklaşık 27 günlük "sektörler" hâlinde taramaktadır. Seçilmiş on binlerce yıldızın parlaklığını 2 dakikada bir, görüş alanındaki tüm yıldızları ise tam çerçeve görüntülerinde (FFI) 10 dakika ile 3 dakika 20 saniye aralıklarla ölçmektedir (ilk iki yılda 30 dakika). Bu ölçümlerden elde edilen zaman serilerine *ışık eğrisi* denilmektedir. Bunlar MAST arşivinde herkese açıktır. TESS ekibi bu verilerden binlerce "TESS ilgi nesnesi" (TOI) adayı çıkarmıştır. Adayların bir bölümü sonradan gezegen olarak doğrulanmıştır.
 
-Resmî boru hatları her sinyali yakalamaz. Gürültülü yıldızlarda, veri boşluğuna denk gelen geçişlerde ya da eşik değerinin hemen altında kalan sinyallerde aday gözden kaçabilir. Planet Hunters TESS gibi gönüllü projeler bu tür gözden kaçmış adaylar bulmuştur. Bu adaylar ExoFOP-TESS'e "topluluk TOI'si" (CTOI) olarak bildirilebilir. Geçiş aramasının temel aracı Box Least Squares (BLS) algoritmasıdır (Kovács, Zucker ve Mazeh, 2002). BLS ile her yıldız için on binlerce deneme periyodunda ışık eğrisi katlanır ve kutu biçimli bir düşüş aranır. Hesap yükü yıldız sayısı × periyot sayısı × nokta sayısı ile büyür. Bir sektörün yalnızca 2 dakikalık hedefleri bile tek çekirdekte saatler sürer. Ayrıca yıldızların ışık eğrisi uzunlukları birbirinden çok farklıdır. Bu nedenle problem, OpenMP'de iş bölüşümü, yük dengesi ve iç içe paralellik kararlarını gerçek bir veriyle çalışmak için uygundur.
+Resmî boru hatları her sinyali yakalamamaktadır. Gürültülü yıldızlarda, veri boşluğuna denk gelen geçişlerde ya da eşik değerinin hemen altında kalan sinyallerde aday gözden kaçabilir. Planet Hunters TESS gibi gönüllü projeler bu tür gözden kaçmış adaylar bulmuştur. Bu adaylar ExoFOP-TESS'e "topluluk TOI'si" (CTOI) olarak bildirilebilir. Geçiş aramasının temel aracı Box Least Squares (BLS) algoritmasıdır (Kovács, Zucker ve Mazeh, 2002). BLS ile her yıldız için on binlerce deneme periyodunda ışık eğrisi katlanmaktadır ve kutu biçimli bir düşüş aranmaktadır. Hesap yükü yıldız sayısı × periyot sayısı × nokta sayısı ile büyümektedir. Bir sektörün yalnızca 2 dakikalık hedefleri bile tek çekirdekte saatler sürmektedir. Ayrıca yıldızların ışık eğrisi uzunlukları birbirinden çok farklıdır. Bu nedenle problem, OpenMP'de iş bölüşümü, yük dengesi ve iç içe paralellik kararlarını gerçek bir veriyle çalışmak için uygundur.
 
 ## 2. Problem ve algoritma
 
@@ -114,7 +112,7 @@ Girdi: her yıldız için zaman `t[i]` (BTJD, gün) ve normalize akı `f[i]` diz
 
 ![Şekil 1](sekil/otegezegen_1.png)
 
-*Şekil 1. (a) BLS'nin bir periyottaki işi: ışık eğrisi P ile katlanır, faz kutularında toplanır, (j, k) kutu penceresi taranır. Periyot başına en iyi değer SR(P) spektrumunu oluşturur. (b) Paralellik düzeyleri: yıldızlar (dış), bir yıldızın periyot ızgarası (iç), noktalar ve kutular (`simd`). argmax ve SDE toplamları birer indirgemedir. (c) Yük dengesi: tek bir uzun yıldız varsa yalnızca dış döngüyü paralelleştirmek, `dynamic` schedule ile bile, o yıldızın süresinin altına inemez. Periyot blokları görev olarak dağıtılırsa boştaki thread'ler uzun yıldızın işini paylaşır.*
+*Şekil 1. (a) BLS'nin bir periyottaki işi: ışık eğrisi P ile katlanmakta, faz kutularında toplanmakta, (j, k) kutu penceresi taranmaktadır. Periyot başına en iyi değer SR(P) spektrumunu oluşturmaktadır. (b) Paralellik düzeyleri: yıldızlar (dış), bir yıldızın periyot ızgarası (iç), noktalar ve kutular (`simd`). argmax ve SDE toplamları birer indirgemedir. (c) Yük dengesi: tek bir uzun yıldız varsa yalnızca dış döngüyü paralelleştirmek, `dynamic` schedule ile bile, o yıldızın süresinin altına inememektedir. Periyot blokları görev olarak dağıtılırsa boştaki thread'ler uzun yıldızın işini paylaşmaktadır.*
 
 ## 3. Seri referans kod
 
@@ -131,7 +129,7 @@ Klasör: `kod/`
 | `katalog_birlestir.py` | Grupların adaylarını birleştirme, yanlış pozitif bayrakları, TOI eşleştirmesi |
 | `inceleme_formu.py` | Güçlü ve eşleşmeyen adaylar için inceleme formu ve tanı şekli |
 
-**Paket biçimi (`.lcb`, little-endian).** Başlık: `"TESSLCB1"` (8 bayt), `uint32` yıldız sayısı, `uint32` 0. Ardından her yıldız için `int64` TIC, `int32` sektör, `int32 n`, `float64 t[n]`, `float32 f[n]`. CSV biçimi ise `tic,sektor,zaman,aki` sütunlarından oluşur ve `csv2lcb.py` ile pakete çevrilir.
+**Paket biçimi (`.lcb`, little-endian).** Başlık: `"TESSLCB1"` (8 bayt), `uint32` yıldız sayısı, `uint32` 0. Ardından her yıldız için `int64` TIC, `int32` sektör, `int32 n`, `float64 t[n]`, `float32 f[n]`. CSV biçimi ise `tic,sektor,zaman,aki` sütunlarından oluşmaktadır ve `csv2lcb.py` ile pakete çevrilmektedir.
 
 **Derleme ve çalıştırma:**
 
@@ -147,11 +145,11 @@ make ref             # G1, G2, G3 için seri referans çıktıları (*_seri.csv)
 ./bls_seri -i G2-karisik.lcb -o adaylar.csv --ref G2-karisik_seri.csv   # dogru sütunu için karşılaştırma
 ```
 
-Seri ölçüm `OMP_NUM_THREADS=1` ile alınır (bench.h `p` sütununa `omp_get_max_threads()` yazar). `--olc` sonucu `BENCH_CSV` ortam değişkenindeki dosyaya (varsayılan `sonuc/olcumler.csv`, klasör önceden oluşturulmalı) ekler.
+Seri ölçüm `OMP_NUM_THREADS=1` ile alınmaktadır (bench.h `p` sütununa `omp_get_max_threads()` yazmaktadır). `--olc` sonucu `BENCH_CSV` ortam değişkenindeki dosyaya (varsayılan `sonuc/olcumler.csv`, klasör önceden oluşturulmalı) eklemektedir.
 
-Diğer seçenekler: `--pmin`, `--pmax` (gün), `--kutu` (dk), `--detrend` (gün), `--onbin` (dk, önceden binleme). Ölçülen bölge yalnızca hesaplamadır (detrend + BLS + aday özellikleri). Dosya okuma ve yazma ölçüme girmez. Çıktı CSV sütunları: `tic, sektor, n, n_kullanilan, n_periyot, periyot_g, t0_btjd, sure_saat, derinlik_ppm, snr, sde, sr, n_gecis, derinlik_tek_ppm, derinlik_cift_ppm, ikincil_ppm`.
+Diğer seçenekler: `--pmin`, `--pmax` (gün), `--kutu` (dk), `--detrend` (gün), `--onbin` (dk, önceden binleme). Ölçülen bölge yalnızca hesaplamadır (detrend + BLS + aday özellikleri). Dosya okuma ve yazma ölçüme girmemektedir. Çıktı CSV sütunları: `tic, sektor, n, n_kullanilan, n_periyot, periyot_g, t0_btjd, sure_saat, derinlik_ppm, snr, sde, sr, n_gecis, derinlik_tek_ppm, derinlik_cift_ppm, ikincil_ppm`.
 
-Kodda `TODO(OpenMP)` ile işaretli yerler: yıldız döngüsü (`hepsini_isle`), periyot döngüsü ve tamponlar (`yildiz_ara`), spektrum düzeltme döngüsü, argmax/SDE indirgemesi, katlama döngüsü ve kutu tarama döngüsü (`bls_periyot`). Paralel sürüm `kod/bls_paralel.c` adıyla yazılır ve `bench_kaydet` çağrısındaki yöntem adı `-DYONTEM_ADI=\"dis_dinamik\"` gibi bir derleme bayrağıyla verilir.
+Kodda `TODO(OpenMP)` ile işaretli yerler: yıldız döngüsü (`hepsini_isle`), periyot döngüsü ve tamponlar (`yildiz_ara`), spektrum düzeltme döngüsü, argmax/SDE indirgemesi, katlama döngüsü ve kutu tarama döngüsü (`bls_periyot`). Paralel sürüm `kod/bls_paralel.c` adıyla yazılmaktadır ve `bench_kaydet` çağrısındaki yöntem adı `-DYONTEM_ADI=\"dis_dinamik\"` gibi bir derleme bayrağıyla verilmektedir.
 
 ## 4. Paralelleştirme görevleri
 
@@ -159,85 +157,82 @@ Kodda `TODO(OpenMP)` ile işaretli yerler: yıldız döngüsü (`hepsini_isle`),
 
 | # | Adım | Öğrettiği kavram |
 |---|---|---|
-| Z1 | **Dış döngü.** Yıldız döngüsü `parallel for` ile paralelleştirilir. `static`, `dynamic,1` ve `guided` schedule türleri G1 ve G2 üzerinde karşılaştırılır. | İş bölüşümü, yük dengesizliği, schedule seçimi |
-| Z2 | **İç döngü.** Tek yıldızın periyot döngüsü paralelleştirilir. `S`, `C` tamponları paralel bölgenin içinde, thread başına bir kez ayrılmalıdır. Kutu sayısı `nb` periyotla büyüdüğü için iterasyon maliyeti eşit değildir. Chunk boyu seçilir ve gerekçelendirilir. | `private` veri, paralel bölge içinde bellek ayırma, false sharing, eşit olmayan iterasyonlar |
-| Z3 | **İndirgeme.** `Σ SR'` ve `Σ SR'^2` için `reduction(+:...)` kullanılır. argmax için `declare reduction` ile (değer, indeks) çifti tanımlanır. Eşitlik kuralı (küçük k kazanır) korunmalıdır. Aksi hâlde sonuç seri sürümden farklı çıkabilir. | `reduction`, kullanıcı tanımlı indirgeme, determinizm |
-| Z4 | **İç içe paralellik kararı.** G1'de dış, G3'te iç döngü yeterlidir. G2 karışıktır: 8 yıldızın biri toplam işin yaklaşık yarısıdır. Üç girdinin üçünde de iyi çalışan tek bir strateji yazılır. Seçenekler: `omp_set_max_active_levels(2)` ile iç içe `parallel for`, ya da yıldız başına `task` ve periyot blokları için `taskloop`. Seçim ölçümle gerekçelendirilir. | Nested parallelism, `task`/`taskloop`, aşırı abonelik (oversubscription) |
+| Z1 | **Dış döngü.** Yıldız döngüsü `parallel for` ile paralelleştirilmektedir. `static`, `dynamic,1` ve `guided` schedule türleri G1 ve G2 üzerinde karşılaştırılmaktadır. | İş bölüşümü, yük dengesizliği, schedule seçimi |
+| Z2 | **İç döngü.** Tek yıldızın periyot döngüsü paralelleştirilmektedir. `S`, `C` tamponları paralel bölgenin içinde, thread başına bir kez ayrılmalıdır. Kutu sayısı `nb` periyotla büyüdüğü için iterasyon maliyeti eşit değildir. Chunk boyu seçilmektedir ve gerekçelendirilmektedir. | `private` veri, paralel bölge içinde bellek ayırma, false sharing, eşit olmayan iterasyonlar |
+| Z3 | **İndirgeme.** `Σ SR'` ve `Σ SR'^2` için `reduction(+:...)` kullanılmaktadır. argmax için `declare reduction` ile (değer, indeks) çifti tanımlanmaktadır. Eşitlik kuralı (küçük k kazanmaktadır) korunmalıdır. Aksi hâlde sonuç seri sürümden farklı çıkabilir. | `reduction`, kullanıcı tanımlı indirgeme, determinizm |
+| Z4 | **İç içe paralellik kararı.** G1'de dış, G3'te iç döngü yeterlidir. G2 karışıktır: 8 yıldızın biri toplam işin yaklaşık yarısıdır. Üç girdinin üçünde de iyi çalışan tek bir strateji yazılmaktadır. Seçenekler: `omp_set_max_active_levels(2)` ile iç içe `parallel for`, ya da yıldız başına `task` ve periyot blokları için `taskloop`. Seçim ölçümle gerekçelendirilmektedir. | Nested parallelism, `task`/`taskloop`, aşırı abonelik (oversubscription) |
 
 ### İleri adımlar (hız puanına ve rapora katkı)
 
 | # | Adım | Öğrettiği kavram |
 |---|---|---|
-| İ1 | **`simd`.** Katlama döngüsü ikiye ayrılır: kutu indeksini `#pragma omp simd` ile hesaplayan döngü ve saçılımlı toplama döngüsü. Kutu tarama döngüsü dallanmasız yazılır. `-fopt-info-vec` çıktısı rapora eklenir. | Vektörleştirme, saçılımlı yazmanın vektörleşmemesi |
-| İ2 | **LPT sıralaması.** Yıldızlar tahmini maliyete (`n × T`) göre azalan sırada dağıtılır ve sonuç `dynamic,1` ile karşılaştırılır. | Liste zamanlaması, maliyet modeli |
-| İ3 | **Önceden binleme.** `--onbin 10` ile 2 dakikalık eğriler 10 dakikalık kutulara indirilir. Kazanılan süre ve D kümesindeki geri bulma oranı değişimi birlikte raporlanır. Bu adım sonucu değiştirir. Bu nedenle referans karşılaştırması `--onbin` olmadan yapılır. | Algoritmik iyileştirme ile paralel hızlanmayı ayırma |
-| İ4 | **Detrend'in paralelleştirilmesi.** Kayan medyan her nokta için bağımsızdır. Yalnız iç paralellik kullanılan G3'te detrend'in seri payı Karp–Flatt ile ölçülür. | Amdahl yasası, seri payı |
-| İ5 | **Donanım.** `OMP_PLACES=cores/threads`, `OMP_PROC_BIND=close/spread`. Sunucuda farklı hızda çekirdekler (P/E) varsa `dynamic` ile `static` farkı bu açıdan yorumlanır. | Thread bağlama, heterojen çekirdekler |
+| İ1 | **`simd`.** Katlama döngüsü ikiye ayrılmaktadır: kutu indeksini `#pragma omp simd` ile hesaplayan döngü ve saçılımlı toplama döngüsü. Kutu tarama döngüsü dallanmasız yazılmaktadır. `-fopt-info-vec` çıktısı rapora eklenmektedir. | Vektörleştirme, saçılımlı yazmanın vektörleşmemesi |
+| İ2 | **LPT sıralaması.** Yıldızlar tahmini maliyete (`n × T`) göre azalan sırada dağıtılmaktadır ve sonuç `dynamic,1` ile karşılaştırılmaktadır. | Liste zamanlaması, maliyet modeli |
+| İ3 | **Önceden binleme.** `--onbin 10` ile 2 dakikalık eğriler 10 dakikalık kutulara indirilmektedir. Kazanılan süre ve D kümesindeki geri bulma oranı değişimi birlikte raporlanmaktadır. Bu adım sonucu değiştirmektedir. Bu nedenle referans karşılaştırması `--onbin` olmadan yapılmaktadır. | Algoritmik iyileştirme ile paralel hızlanmayı ayırma |
+| İ4 | **Detrend'in paralelleştirilmesi.** Kayan medyan her nokta için bağımsızdır. Yalnız iç paralellik kullanılan G3'te detrend'in seri payı Karp–Flatt ile ölçülmektedir. | Amdahl yasası, seri payı |
+| İ5 | **Donanım.** `OMP_PLACES=cores/threads`, `OMP_PROC_BIND=close/spread`. Sunucuda farklı hızda çekirdekler (P/E) varsa `dynamic` ile `static` farkı bu açıdan yorumlanmaktadır. | Thread bağlama, heterojen çekirdekler |
 
 ## 5. Veri ve dilimleme
 
 ### Ölçüm ve doğruluk girdileri (tüm gruplar için aynı)
 
-`make veri` ile üretilir. Tohumlar sabittir. Her makinede aynı dosya çıkar.
+`make veri` ile üretilmektedir. Tohumlar sabittir. Her makinede aynı dosya çıkmaktadır.
 
 | Kod | Komut (`sentetik_uret.py`) | Yıldız | Nokta | Amaç |
 |---|---|---|---|---|
 | kucuk | `--yildiz 6 --tohum 7 --kadans 10` | 6 | ~33 bin | Geliştirme, saniyeler |
 | G1-ffi | `--yildiz 64 --tohum 11 --kadans 30 --sektor 1` | 64 | ~78 bin | Çok sayıda kısa yıldız: dış paralellik |
 | G2-karisik | `--yildiz 8 --tohum 3` | 8 | ~146 bin | Karışık uzunluk: yük dengesi, iç içe paralellik |
-| G3-uzun | `--yildiz 1 --tohum 5 --kadans 2 --sektor 3` | 1 | ~55 bin | Tek uzun yıldız: yalnız iç paralellik işe yarar |
+| G3-uzun | `--yildiz 1 --tohum 5 --kadans 2 --sektor 3` | 1 | ~55 bin | Tek uzun yıldız: yalnız iç paralellik işe yaramaktadır |
 | D-dogrulama | `--yildiz 240 --tohum 2026` | 240 | ~3,2 milyon | Geri bulma oranı, katalog provası |
 
-Sentetik senaryolar: `gezegen` (yamuk biçimli geçiş, hedef S/N 5–25), `sinyalsiz`, `aktif_gezegen` (güçlü leke dönmesi altında geçiş), `ortulen_cift` (birincil ve ikincil tutulma), `sistematik` (bu senaryodaki tüm yıldızlarda aynı anlarda kısa çukurlar; uydu momentum boşaltmalarını taklit eder). Kadans 2, 10 ya da 30 dk, sektör sayısı 1–3'tür. Yıldızların nokta sayısı yaklaşık 1.200 ile 55.000 arasında değişir. Sentetik TIC numaraları 10¹⁰'dan başlar ve gerçek TIC aralığının dışındadır.
+Sentetik senaryolar: `gezegen` (yamuk biçimli geçiş, hedef S/N 5–25), `sinyalsiz`, `aktif_gezegen` (güçlü leke dönmesi altında geçiş), `ortulen_cift` (birincil ve ikincil tutulma), `sistematik` (bu senaryodaki tüm yıldızlarda aynı anlarda kısa çukurlar; uydu momentum boşaltmalarını taklit etmektedir). Kadans 2, 10 ya da 30 dk, sektör sayısı 1–3'tür. Yıldızların nokta sayısı yaklaşık 1.200 ile 55.000 arasında değişmektedir. Sentetik TIC numaraları 10¹⁰'dan başlar ve gerçek TIC aralığının dışındadır.
 
 ### Sınıf provası (sentetik dilim)
 
-Gerçek veriden önce tüm hat sentetik bir "sınıf kümesi" ile denenir. Her grubun dilimi deterministiktir ve 1.700 yıldızlık kümenin `sıra mod 17 = grup − 1` olan 100 yıldızıdır:
+Gerçek veriden önce tüm hat sentetik bir "sınıf kümesi" ile denenmektedir. Her grubun dilimi deterministiktir ve 1.700 yıldızlık kümenin `sıra mod 17 = grup − 1` olan 100 yıldızıdır:
 
 ```bash
 python3 sentetik_uret.py --yildiz 1700 --grup 07 --toplam 17 -o prova_grup07.lcb \
         --gercek prova_grup07_gercek.csv --toi prova_toi.csv
 ```
 
-`prova_toi.csv` dosyası tüm gruplarda aynıdır. Enjekte edilen gezegenlerin ve örten çiftlerin yaklaşık %60'ı bu dosyada "bilinen" olarak yer alır.
+`prova_toi.csv` dosyası tüm gruplarda aynıdır. Enjekte edilen gezegenlerin ve örten çiftlerin yaklaşık %60'ı bu dosyada "bilinen" olarak yer almaktadır.
 
 ### Gerçek TESS verisi
 
-> **Hazır veri seti:** [Deney Sonu Ödevi Veri Setleri](https://drive.google.com/drive/folders/19oTgUlT5caxayz8XfvqpnCJqI2KuR_c1?usp=drive_link) (bil.omu linki). Sektör 61'in 17 grup paketi (`grup01.lcb` … `grup17.lcb`), hedef listesi, TOI listesi ve kaynak/atıf notu (`VERI_KAYNAGI.md`) bu klasörde yer almaktadır. Grup numarası öğretim üyesi tarafından duyurulur ve her grup tarafından yalnızca kendi numarasını taşıyan paket indirilir (örneğin 7 numaralı grup için `grup07.lcb` ve `grup07_tic.txt`). Grupların dilimleri örtüşmez; dosya–grup eşleşmesi `VERI_KAYNAGI.md` içindeki tabloda verilmiştir. Aşağıdaki adımların öğrenciler tarafından yinelenmesi gerekmemektedir. Veri kullanıldığında `VERI_KAYNAGI.md` içindeki atıflar yapılmalıdır.
+Gerçek veri hazır paketler hâlinde [Deney Sonu Ödevi Veri Setleri](https://drive.google.com/drive/folders/19oTgUlT5caxayz8XfvqpnCJqI2KuR_c1?usp=drive_link) (bil.omu linki) klasöründe bulunmaktadır. MAST'tan ayrıca indirme yapılması gerekmemektedir.
 
-Veri herkese açıktır; üyelik ya da API anahtarı gerekmez. MAST her sektör için toplu indirme listesi yayımlar (archive.stsci.edu/tess/bulk_downloads). `mast_indir.py` bu listeden hedefleri alır, SPOC 2 dakikalık ışık eğrisi FITS dosyalarını indirir ve `.lcb` paketine çevirir. Bilinen adaylar ExoFOP-TESS'in TOI listesinden alınır. Tek bağımlılık `astropy`'dir.
-
-**Önerilen yol: veri öğretim üyesi tarafından bir kez indirilir.** Gruplardan MAST'a hiç bağlantı yapılmaz; her grubun paketi ortak dizinden okunur:
+1. Grubun numarası bu belgenin sonundaki [grup ve veri seti tahsisi](#grup-ve-veri-seti-tahsisi) tablosunda yer almaktadır.
+2. Drive klasöründen yalnızca üç dosya indirilmektedir: grubun paketi, grubun TIC listesi ve ortak TOI listesi. Örneğin 7 numaralı grup için `grup07.lcb`, `grup07_tic.txt` ve `toi.csv`.
+3. Dosyalar `kod/` klasörüne konmaktadır. `.gitignore` bu dosyaları depo dışında bırakmaktadır.
+4. Paket paralel sürümle işlenmekte ve çıktı TOI listesiyle eşleştirilmektedir:
 
 ```bash
-python3 mast_indir.py liste --sektor 61 -o /veri/otegezegen/s61/tic_s61.txt
-python3 mast_indir.py toi -o /veri/otegezegen/toi.csv
-for g in $(seq 1 17); do
-  python3 mast_indir.py dilim --liste /veri/otegezegen/s61/tic_s61.txt --grup $g --toplam 17 \
-          -o /veri/otegezegen/s61/grup$(printf %02d $g)_tic.txt
-  python3 mast_indir.py indir --liste /veri/otegezegen/s61/grup$(printf %02d $g)_tic.txt --sektor 61 \
-          --onbellek /veri/otegezegen/s61/fits -o /veri/otegezegen/s61/grup$(printf %02d $g).lcb
-done
+cd kod
+python3 lcb.py grup07.lcb                       # paket özeti: yıldız ve nokta sayısı
+./bls_paralel -i grup07.lcb -o ../sonuc/adaylar_grup07_s61.csv --olc
+python3 katalog_birlestir.py ../sonuc/adaylar_grup07_s61.csv --toi toi.csv -o katalog_grup07.csv
 ```
 
-Sektör numarası örnektir. Dilim kuralı şudur: TIC numaraları sayısal olarak sıralanır, `g` grubuna `sıra mod toplam = g − 1` olan TIC'ler verilir. Bu kural her grubun yükünü dengeler ve aynı listeyle her zaman aynı dilimi verir. Işık eğrisinde PDCSAP akısı (sistematikleri düzeltilmiş akı) ve `QUALITY == 0` noktaları kullanılır; akı medyana bölünür.
+Grupların dilimleri örtüşmemektedir. Paketlerin içeriği, kaynağı ve atıf metinleri [`VERI_KAYNAGI.md`](VERI_KAYNAGI.md) belgesinde verilmektedir; veri kullanıldığında bu atıflar yapılmalıdır.
 
-**Boyut ve süre (sektör 61, Aralık 2026'da denenmiştir):**
+**Verinin özellikleri (sektör 61):**
 
 | | Değer |
 |---|---|
-| 2 dakikalık hedef sayısı | 12.211 (17 grupta grup başına 718 ya da 719) |
-| FITS dosyası | yaklaşık 1,9 MB / yıldız, sektör toplamı yaklaşık 23 GB |
-| `.lcb` paketi | yaklaşık 190 KB / yıldız, grup başına yaklaşık 135 MB, sektör toplamı yaklaşık 2,3 GB |
-| İndirme hızı (tek süreç) | yaklaşık 3,6 s / yıldız; grup dilimi yaklaşık 45 dk, tüm sektör yaklaşık 12 saat (Aralık 2026 ölçümü) |
-| Seri BLS (dizüstü, i5-1235U) | yaklaşık 2,4 s / yıldız; grup dilimi yaklaşık 30 dk, tüm sektör yaklaşık 8 saat |
-| TOI listesindeki sektör 61 yıldızları | 561; bunların 72'si doğrulanmış ya da bilinen gezegen (CP/KP), periyodu 0,5–13 g |
+| Kaynak | NASA TESS, sektör 61 (Ocak–Şubat 2023), SPOC 2 dakikalık ışık eğrileri |
+| Kullanılan akı | PDCSAP (sistematikleri düzeltilmiş akı), yalnızca `QUALITY == 0` noktaları, medyana bölünmüş |
+| Hedef sayısı | 12.211 yıldız; grup başına 718 ya da 719 yıldız |
+| Paket boyutu | grup başına yaklaşık 135 MB |
+| Seri BLS süresi (dizüstü, i5-1235U) | yaklaşık 2,4 s / yıldız; grup dilimi yaklaşık 30 dk |
+| Sektördeki bilinen gezegenler | TOI listesinde 561 yıldız; bunların 72'si doğrulanmış ya da bilinen gezegen (CP/KP), periyodu 0,5–13 g |
 
-FITS dosyaları indirildikten sonra silinebilir; `.lcb` paketi yeniden üretim için yeterlidir. İndirme yarıda kalırsa aynı komut yeniden çalıştırılır; var olan dosyalar tekrar indirilmez.
+Dilim kuralı şudur: TIC numaraları sayısal olarak sıralanmakta, `g` numaralı gruba `sıra mod 17 = g − 1` olan yıldızlar verilmektedir. Bu kural sayesinde gruplara düşen yük dengelenmektedir.
 
-**Gerçek veride ilk deneme.** Sektör 61'den 8 bilinen gezegen ve grup 7 diliminin ilk 40 yıldızı (toplam 48 yıldız) seri BLS ile işlenmiştir. 8 gezegenin 6'sı doğru periyotla ve SDE ≥ 7 ile bulunmuştur: TOI-519, 966, 1909, 106, 1916 ve 144. TOI-560.01'in periyodu bulunmuş, ancak SDE 5,0 ile eşiğin altında kalmıştır. TOI-4504.02'de periyot bulunamamıştır. ExoFOP sütun adları `katalog_birlestir.py` tarafından değişiklik olmadan okunmuştur.
+**Gerçek veride ilk deneme.** Ödev hazırlanırken sektör 61'den 8 bilinen gezegen ve grup 7 diliminin ilk 40 yıldızı (toplam 48 yıldız) seri BLS ile işlenmiştir. 8 gezegenin 6'sı doğru periyotla ve SDE ≥ 7 ile bulunmuştur: TOI-519, 966, 1909, 106, 1916 ve 144. TOI-560.01'in periyodu bulunmuş, ancak SDE 5,0 ile eşiğin altında kalmıştır. TOI-4504.02'de periyot bulunamamıştır. ExoFOP sütun adları `katalog_birlestir.py` tarafından değişiklik olmadan okunmuştur.
 
-> Gerçek veride geri bulma oranı sentetik veriden düşük çıkabilir. Bu bir hata değildir, araştırma sorusunun parçasıdır: hattın sinyali hangi yıldız türlerinde (sönük, değişken, çok gezegenli) kaçırdığı incelenir.
+> Gerçek veride geri bulma oranı sentetik veriden düşük çıkabilir. Bu bir hata değildir, araştırma sorusunun parçasıdır: hattın sinyali hangi yıldız türlerinde (sönük, değişken, çok gezegenli) kaçırdığı incelenmektedir.
 
 ## 6. Doğruluk kontrolü ve otomatik değerlendirme
 
@@ -246,26 +241,26 @@ FITS dosyaları indirildikten sonra silinebilir; `.lcb` paketi yeniden üretim i
    ./bls_paralel -i G2-karisik.lcb -o adaylar.csv --olc --ref G2-karisik_seri.csv
    python3 degerlendir.py --aday adaylar.csv --ref G2-karisik_seri.csv
    ```
-   Her yıldız için periyodun göreli farkı < 10⁻⁶ olmalıdır (iki tepenin neredeyse eşit olduğu durumda SR'nin göreli farkı < 10⁻⁶ yeterlidir). SDE'nin mutlak farkı < 10⁻³ olmalıdır. Periyot döngüsü paralelleştirildiğinde her `SR(P_k)` aynı sırayla hesaplanır. Bu nedenle doğru bir uygulama seri sürümle bit düzeyinde aynı spektrumu üretir. Yalnızca SDE toplamlarının sırası değişebilir.
+   Her yıldız için periyodun göreli farkı < 10⁻⁶ olmalıdır (iki tepenin neredeyse eşit olduğu durumda SR'nin göreli farkı < 10⁻⁶ yeterlidir). SDE'nin mutlak farkı < 10⁻³ olmalıdır. Periyot döngüsü paralelleştirildiğinde her `SR(P_k)` aynı sırayla hesaplanmaktadır. Bu nedenle doğru bir uygulama seri sürümle bit düzeyinde aynı spektrumu üretir. Yalnızca SDE toplamlarının sırası değişebilir.
 2. **Geri bulma oranı** (D kümesi, paralel kodla bir kez):
    ```bash
    python3 degerlendir.py --aday D_adaylar.csv --gercek D-dogrulama_gercek.csv
    ```
-   Gezegen enjekte edilen yıldızda SDE ≥ 7 ve |P/P_gerçek − 1| < 0,005 ise geçiş "bulundu" sayılır. Sonuç S/N aralıklarına göre tablolanır. Sinyalsiz yıldızlarda SDE ≥ 7 yanlış alarmdır. Paralel sürümün oranı seri sürümünkiyle aynı olmalıdır. `--onbin` gibi algoritmik değişikliklerde fark raporlanır.
-3. **Hızlanma tablosu:** `python3 degerlendir.py --olcum sonuc/olcumler.csv` her girdi, yöntem ve p için medyan süreyi, S, E ve Karp–Flatt e değerlerini yazar. `dogru = 0` olan satırlar hesaba katılmaz.
-4. **Dilim denetimi:** Her grubun dilim paketinden her 20. yıldız öğretim üyesi tarafından alınır (`lcb.py --adim 20`), seri kodla çalıştırılır ve grubun dilim çıktısıyla `degerlendir.py --ref` ile karşılaştırılır. Ayrıca dilimdeki her TIC için çıktıda bir satır olup olmadığı kontrol edilir.
+   Gezegen enjekte edilen yıldızda SDE ≥ 7 ve |P/P_gerçek − 1| < 0,005 ise geçiş "bulundu" sayılmaktadır. Sonuç S/N aralıklarına göre tablolanmaktadır. Sinyalsiz yıldızlarda SDE ≥ 7 yanlış alarmdır. Paralel sürümün oranı seri sürümünkiyle aynı olmalıdır. `--onbin` gibi algoritmik değişikliklerde fark raporlanmaktadır.
+3. **Hızlanma tablosu:** `python3 degerlendir.py --olcum sonuc/olcumler.csv` her girdi, yöntem ve p için medyan süreyi, S, E ve Karp–Flatt e değerlerini yazmaktadır. `dogru = 0` olan satırlar hesaba katılmamaktadır.
+4. **Dilim denetimi:** Değerlendirmede her grubun dilim paketinden her 20. yıldız alınmakta (`lcb.py --adim 20`), seri kodla çalıştırılmakta ve grubun dilim çıktısıyla `degerlendir.py --ref` ile karşılaştırılmaktadır. Ayrıca dilimdeki her TIC için çıktıda bir satır olup olmadığı kontrol edilmektedir.
 
-Son satırdaki `OZET dogru=1 geri_bulma=… yanlis_alarm=…` makinece okunur ve notlandırma betiğinde kullanılır.
+Son satırdaki `OZET dogru=1 geri_bulma=… yanlis_alarm=…` makinece okunmaktadır ve notlandırma betiğinde kullanılmaktadır.
 
 ## 7. Ortak ürün
 
 ![Şekil 2](sekil/otegezegen_2.png)
 
-*Şekil 2. Sınıf ölçeğinde akış. TIC listesi 17 dilime bölünür. Her grubun dilimi indirilir ve paralel BLS ile işlenir. Aday dosyaları tek katalogda birleşir ve TOI listesiyle eşleştirilir. Güçlü, eşleşmeyen ve bayraksız adaylar iki grup tarafından bağımsız olarak incelenir. Bildirim yalnızca öğretim üyesi onayından sonra yapılır.*
+*Şekil 2. Sınıf ölçeğinde akış. TIC listesi 17 dilime bölünmektedir. Her grubun dilimi indirilmektedir ve paralel BLS ile işlenmektedir. Aday dosyaları tek katalogda birleşmektedir ve TOI listesiyle eşleştirilmektedir. Güçlü, eşleşmeyen ve bayraksız adaylar iki grup tarafından bağımsız olarak incelenmektedir. Bildirim yalnızca ek denetimlerden sonra yapılmaktadır.*
 
 ```bash
-python3 katalog_birlestir.py teslim/adaylar_grup*_s61.csv --toi /veri/otegezegen/toi.csv -o katalog_s61.csv
-python3 inceleme_formu.py --katalog katalog_s61.csv --paket /veri/otegezegen/s61/grup*.lcb --durum incelenecek
+python3 katalog_birlestir.py teslim/adaylar_grup*_s61.csv --toi toi.csv -o katalog_s61.csv
+python3 inceleme_formu.py --katalog katalog_s61.csv --paket grup*.lcb --durum incelenecek
 ```
 
 `katalog_birlestir.py` her adaya aşağıdaki bilgileri ekler:
@@ -280,18 +275,18 @@ python3 inceleme_formu.py --katalog katalog_s61.csv --paket /veri/otegezegen/s61
 - **TOI eşleşmesi:** `periyot`, `harmonik`, `ayni_yildiz` (bilinen sistemde farklı periyot; yeni bir gezegen de olabilir) ya da `yok`.
 - **Durum:** `bilinen_toi`, `yanlis_pozitif_adayi`, `incelenecek` ya da `zayif`.
 
-Katalog ayrıca "TOI geri bulma" oranını yazar. Bu oran, dilimlerdeki bilinen TOI'lerden (periyodu 0,5–13 g olanlar) kaçının periyodunun ya da harmoniğinin bulunduğunu gösterir. Gerçek veride sınıf hattının duyarlılığı bu oranla ölçülür.
+Katalog ayrıca "TOI geri bulma" oranını yazmaktadır. Bu oran, dilimlerdeki bilinen TOI'lerden (periyodu 0,5–13 g olanlar) kaçının periyodunun ya da harmoniğinin bulunduğunu göstermektedir. Gerçek veride sınıf hattının duyarlılığı bu oranla ölçülmektedir.
 
-`incelenecek` durumundaki her aday için `inceleme_formu.py` bir Markdown formu ve dört panelli bir tanı şekli üretir. Şeklin panelleri şunlardır: ışık eğrisi, katlanmış eğri, tek/çift geçişler ve faz 0,5. Her aday iki farklı grup tarafından bağımsız olarak incelenir. Formdaki kontrol listesi en sık görülen yanlış pozitif türlerini kapsar:
+`incelenecek` durumundaki her aday için `inceleme_formu.py` bir Markdown formu ve dört panelli bir tanı şekli üretir. Şeklin panelleri şunlardır: ışık eğrisi, katlanmış eğri, tek/çift geçişler ve faz 0,5. Her aday iki farklı grup tarafından bağımsız olarak incelenmektedir. Formdaki kontrol listesi en sık görülen yanlış pozitif türlerini kapsamaktadır:
 
 - örten çift yıldız (V biçimi, tek/çift farkı, ikincil tutulma, aşırı derinlik),
 - yakındaki bir örten çiftin ışığının karışması,
 - aletsel sistematikler (momentum boşaltma, yörünge başı rampası, veri boşluğu kenarı),
 - yıldız değişkenliği.
 
-İki grubun da "gezegen adayı" dediği adaylar öğretim üyesine iletilir. Merkez kayması (centroid) gibi hedef piksel düzeyindeki testler öğretim üyesi tarafından yapılır. Ardından, gerekirse ExoFOP-TESS'e CTOI olarak bildirim ya da Planet Hunters TESS ekibiyle iletişim de öğretim üyesince üstlenilir. Öğrenciler tarafından herhangi bir platforma doğrudan bildirim yapılmaz.
+İki grubun da "gezegen adayı" dediği adaylar için merkez kayması (centroid) gibi hedef piksel düzeyindeki testler ayrıca yapılmaktadır. Bu testlerden geçen adaylar gerekirse ExoFOP-TESS'e CTOI olarak bildirilmektedir. Öğrenciler tarafından herhangi bir platforma doğrudan bildirim yapılmamaktadır.
 
-Sınıf sonunda üç ürün elde edilir:
+Sınıf sonunda üç ürün elde edilmektedir:
 
 1. Bir sektörün 2 dakikalık hedefleri için tek tip yöntemle üretilmiş aday kataloğu,
 2. Bilinen TOI'lerin bu hatla geri bulunma oranı,
@@ -301,26 +296,25 @@ Sınıf sonunda üç ürün elde edilir:
 
 [Ölçüm kuralları](OLCUM_KURALLARI.md) belgesindeki kurallar (bench.h, thread sayıları, `OMP_PLACES=cores OMP_PROC_BIND=close`, iş kuyruğu, tek iş) aynen geçerlidir. Bu ödeve özgü ek kurallar:
 
-- G1, G2 ve G3 ölçümleri kuyruktan alınır. Seri ölçüm her girdi için bir kez yeterlidir. Toplam seri süre birkaç dakikadır.
-- MAST'tan indirme ölçüm kuyruğuna girmez. İndirme yalnızca öğretim üyesinin duyurduğu saatlerde, tek süreçle yapılır. Arşive paralel istek gönderilmez.
-- `/veri/otegezegen/` dizini paketler yazıldıktan sonra salt okunur yapılır. Grup dilimi kuyrukta paralel sürümle bir kez işlenir. Seri sürüm dilimin tamamında çalıştırılmaz.
+- G1, G2 ve G3 ölçümleri kuyruktan alınmaktadır. Seri ölçüm her girdi için bir kez yeterlidir. Toplam seri süre birkaç dakikadır.
+- Grup dilimi kuyrukta paralel sürümle bir kez işlenmektedir. Seri sürüm dilimin tamamında çalıştırılmamaktadır.
 
 ## 9. Teslim ve notlandırma
 
 ### 9.1. Grup deposu (fork)
 
-Her grup bu depodan alınan **public bir fork** üzerinde çalışır. Başka bir depo türü (template'ten kopya, private depo vb.) kabul edilmemektedir.
+Her grup bu depodan alınan **public bir fork** üzerinde çalışmaktadır. Başka bir depo türü (template'ten kopya, private depo vb.) kabul edilmemektedir.
 
-1. Grup sözcüsü bu depoyu GitHub'da **Fork** düğmesiyle kendi hesabına kopyalar. Fork'un adı `openmp-exoplanet-hunt-grupNN` olarak verilmelidir (ör. `openmp-exoplanet-hunt-grup07`).
-2. Grup arkadaşları sözcü tarafından **Settings → Collaborators** üzerinden depoya eklenir. Öğretim üyesinin depoya eklenmesi gerekmemektedir.
-3. Her üye depoyu klonlar, kendi çalışmasını commit'ler ve push eder. Commit'lerin her üyenin kendi GitHub hesabıyla yapılması gerekmektedir; görev dağılımı commit geçmişinden de izlenmektedir.
-4. Ana depoda bir düzeltme yapıldığında fork sayfasındaki **Sync fork** düğmesiyle değişiklikler grup deposuna alınır.
+1. Bu depo, grup sözcüsü tarafından GitHub'daki **Fork** düğmesiyle kendi hesabına kopyalanmaktadır. Fork'un adı `openmp-exoplanet-hunt-grupNN` olarak verilmelidir (ör. `openmp-exoplanet-hunt-grup07`).
+2. Grup arkadaşları sözcü tarafından **Settings → Collaborators** üzerinden depoya eklenmektedir.
+3. Depo her üye tarafından klonlanmakta; her üyenin çalışması commit'lenip push edilmektedir. Commit'lerin her üyenin kendi GitHub hesabıyla yapılması gerekmektedir; görev dağılımı commit geçmişinden de izlenmektedir.
+4. Ana depoda bir düzeltme yapıldığında fork sayfasındaki **Sync fork** düğmesiyle değişiklikler grup deposuna alınmaktadır.
 
 Public bir deponun fork'u private yapılamamaktadır; bu nedenle grup depoları çalışma süresince herkese açıktır. Tüm fork'lar ana deponun **Forks** sayfasında listelenmekte ve her birinin ana depoya göre farkı GitHub'ın **Compare** görünümüyle izlenmektedir.
 
 ### 9.2. Teslim deposunun görünümü
 
-Teslim anında grup deposu aşağıdaki düzende olmalıdır. "←" ile işaretli dosyalar grup tarafından eklenir ya da doldurulur; işaretsiz dosyalar ana depodan geldiği gibi bırakılır.
+Teslim anında grup deposu aşağıdaki düzende olmalıdır. "←" ile işaretli dosyalar grup tarafından eklenmektedir ya da doldurulmaktadır; işaretsiz dosyalar ana depodan geldiği gibi bırakılmaktadır.
 
 ```
 openmp-exoplanet-hunt-grupNN/            (forked from Omu-Ceng-Research/openmp-exoplanet-hunt)
@@ -342,50 +336,50 @@ openmp-exoplanet-hunt-grupNN/            (forked from Omu-Ceng-Research/openmp-e
 └── sekil/                            ←  ödevin şekillerine ek olarak raporda kullanılan grafikler
 ```
 
-- **Rapor:** PDF olarak değil, [`RAPOR.md`](RAPOR.md) şablonu doldurularak yazılır. Bölüm 10'daki tablolar şablonda boş olarak hazır bulunmaktadır.
-- **Veri:** Veri paketleri (`*.lcb`), MAST önbelleği ve derlenmiş programlar depoya konmaz; `.gitignore` bunları dışarıda bırakmaktadır.
+- **Rapor:** PDF olarak değil, [`RAPOR.md`](RAPOR.md) şablonu doldurularak yazılmaktadır. Bölüm 10'daki tablolar şablonda boş olarak hazır bulunmaktadır.
+- **Veri:** Veri paketleri (`*.lcb`), MAST önbelleği ve derlenmiş programlar depoya konmamaktadır; `.gitignore` bunları dışarıda bırakmaktadır.
 - **Değiştirilmeyen dosyalar:** `bls_seri.c`, `bench.h` ve yardımcı araçlarda yapılan değişiklikler Compare görünümünde fark edilmekte ve ölçümün geçersiz sayılmasına yol açmaktadır.
 - **Kişisel veri:** Depo public olduğundan öğrenci numaraları yalnızca ilk 2 ve son 3 hanesiyle (ör. 23\*\*\*490) yazılmalıdır.
 
 ### 9.3. Grup videosu
 
-Grup tarafından çevrim içi bir toplantıda (Google Meet, Zoom vb.) 3–4 dakikalık bir video kaydedilir. Kayıt boyunca tüm üyelerin kamerası açık olmalı ve üyeler sırayla söz almalıdır. Şekil ve tablolar için ekran paylaşımı kullanılabilir. Video aşağıdaki akışla hazırlanmalıdır:
+Grup tarafından çevrim içi bir toplantıda (Google Meet, Zoom vb.) 3–4 dakikalık bir video kaydedilmektedir. Kayıt boyunca tüm üyelerin kamerası açık olmalı ve üyeler sırayla söz almalıdır. Şekil ve tablolar için ekran paylaşımı kullanılabilir. Video aşağıdaki akışla hazırlanmalıdır:
 
 | Bölüm | Süre | İçerik |
 |---|---|---|
 | Tanışma | ≈ 45 sn | Her üye adını ve soyadını, teknik ilgi alanlarını ve grupta üstlendiği adımları (Z/İ) anlatır. |
 | Problem | ≈ 30 sn | Geçiş yönteminin ve BLS'nin kısa özeti; problemin neden paralelleştirmeye uygun olduğu. |
-| Strateji | ≈ 60 sn | Z4 kararı: seçilen strateji ve diğer stratejilerin hangi girdide neden geride kaldığı. En az bir hızlanma grafiği gösterilir. |
+| Strateji | ≈ 60 sn | Z4 kararı: seçilen strateji ve diğer stratejilerin hangi girdide neden geride kaldığı. En az bir hızlanma grafiği gösterilmektedir. |
 | Sonuçlar | ≈ 45 sn | G2'de p = P_fiz hızlanması, D kümesindeki geri bulma oranı, dilimdeki güçlü aday sayısı ve bir adayın tanı şekli. |
 | Kapanış | ≈ 30 sn | En çok zorlanılan nokta ve çalışmadan öğrenilenler. |
 
-Her üye en az iki bölümde söz almalıdır; konuşma süreleri üyeler arasında yaklaşık eşit olmalıdır. Video grup sözcüsünün bil.omu Drive alanına yüklenir ve paylaşım ayarı "Ondokuz Mayıs Üniversitesi içindeki bağlantıya sahip herkes" olarak yapılır. Linki yalnızca teslim formu üzerinden gönderilir. Üyelerin görüntüsünü içerdiği için video linki public depoya ve `RAPOR.md`'ye konmamalıdır.
+Her üye en az iki bölümde söz almalıdır; konuşma süreleri üyeler arasında yaklaşık eşit olmalıdır. Video grup sözcüsünün bil.omu Drive alanına yüklenmektedir ve paylaşım ayarı "Ondokuz Mayıs Üniversitesi içindeki bağlantıya sahip herkes" olarak yapılmaktadır. Linki yalnızca teslim formu üzerinden gönderilmektedir. Üyelerin görüntüsünü içerdiği için video linki public depoya ve `RAPOR.md`'ye konmamalıdır.
 
 **İngilizce sunum yapan gruplara bonus puan verilecektir.**
 
 ### 9.4. Gönderim
 
-Son teslim tarihinde grup sözcüsü tarafından bil.omu Google Classroom'daki teslim formu doldurulur. Formda üç bilgi istenmektedir:
+Son teslim tarihinde grup sözcüsü tarafından bil.omu Google Classroom'daki teslim formu doldurulmaktadır. Formda üç bilgi istenmektedir:
 
 1. Grup deposunun linki (ör. `github.com/kullanici/openmp-exoplanet-hunt-grup07`),
 2. Teslim edilen son commit'in hash'i (ör. `a1b2c3d`),
 3. Grup videosunun linki.
 
-Değerlendirme yalnızca formda bildirilen commit üzerinden yapılmaktadır; sonraki commit'ler dikkate alınmaz. Commit hash'i GitHub'da deponun ana sayfasındaki son commit satırında ya da `git log -1 --format=%h` komutuyla görülmektedir.
+Değerlendirme yalnızca formda bildirilen commit üzerinden yapılmaktadır; sonraki commit'ler dikkate alınmamaktadır. Commit hash'i GitHub'da deponun ana sayfasındaki son commit satırında ya da `git log -1 --format=%h` komutuyla görülmektedir.
 
 Gruplar arasında fikir alışverişi serbesttir; başka bir gruptan alınan fikir ya da kod parçası `RAPOR.md`'nin 9. bölümünde belirtilmelidir. Savunmada her öğrenci kendi yazdığı kodu açıklayabilmelidir.
 
 ### 9.5. Notlandırma
 
-| Bileşen | Ağırlık | Nasıl ölçülür |
+| Bileşen | Ağırlık | Nasıl ölçülmektedir |
 |---|---|---|
 | Doğruluk | %50 | G1, G2, G3'te tüm ölçümlerde `dogru = 1` (%25); D kümesinde geri bulma oranının seri sürümle aynı olması (%10); dilim çıktısının eksiksiz olması ve örneklem denetiminden geçmesi (%15) |
-| Hız | %30 | G2'de p = P_fiz süresine göre sınıf içi sıra (%15); G1 ve G3'te hızlanmaların geometrik ortalamasına göre sıra (%15). Sıralamaya yalnız doğru ölçümler girer. |
+| Hız | %30 | G2'de p = P_fiz süresine göre sınıf içi sıra (%15); G1 ve G3'te hızlanmaların geometrik ortalamasına göre sıra (%15). Sıralamaya yalnız doğru ölçümler girmektedir. |
 | Kısa rapor | %20 | Tablolar eksiksiz; Z4 kararının ölçümle gerekçesi; inceleme formlarının özeni |
 
 ## 10. Doldurulacak tablolar
 
-Aşağıdaki tablolar [`RAPOR.md`](RAPOR.md) şablonunda da yer almaktadır; doldurma işlemi orada yapılır.
+Aşağıdaki tablolar [`RAPOR.md`](RAPOR.md) şablonunda da yer almaktadır; doldurma işlemi orada yapılmaktadır.
 
 **Tablo 1. Ölçüm ortamı**
 
@@ -419,7 +413,7 @@ Aşağıdaki tablolar [`RAPOR.md`](RAPOR.md) şablonunda da yer almaktadır; dol
 | G2-karisik | | | | | | |
 | G3-uzun | | | | | | |
 
-**Tablo 4. Verim hızı, p = P_fiz, son strateji.** "Katlama hızı" = Σ (n_kullanilan × n_periyot) / süre; çıktı CSV'sinden hesaplanır.
+**Tablo 4. Verim hızı, p = P_fiz, son strateji.** "Katlama hızı" = Σ (n_kullanilan × n_periyot) / süre; çıktı CSV'sinden hesaplanmaktadır.
 
 | Girdi | yıldız/s | katlama hızı (10⁹ nokta·periyot/s) |
 |---|---|---|
@@ -452,7 +446,7 @@ Aşağıdaki tablolar [`RAPOR.md`](RAPOR.md) şablonunda da yer almaktadır; dol
 
 | Sürüm | S/N 5–10 | S/N 10–15 | S/N 15–25 | Tümü | Yanlış alarm | Süre (s), p = P_fiz |
 |---|---|---|---|---|---|---|
-| Seri referans (öğretim üyesinin çıktısı) | | | | | | — |
+| Seri referans | | | | | | — |
 | Paralel (son strateji) | | | | | | |
 | Paralel + `--onbin 10` (İ3) | | | | | | |
 

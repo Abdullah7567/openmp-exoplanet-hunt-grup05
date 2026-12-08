@@ -1,6 +1,6 @@
 # Ötegezegen Avı: Grup NN Raporu
 
-> Bu dosya bir şablondur. Köşeli parantez içindeki açıklamalar silinip yerine grubun metni yazılmalıdır. Tablolar dışındaki metin toplamda en çok 1500 kelime olmalıdır. Şekiller `sekil/` klasörüne konur ve `![Şekil 1](sekil/...)` biçiminde eklenir.
+> Bu dosya bir şablondur. Köşeli parantez içindeki açıklamalar silinip yerine grubun metni yazılmalıdır. Tablolar dışındaki metin toplamda en çok 1500 kelime olmalıdır. Şekiller `sekil/` klasörüne konmaktadır ve `![Şekil 1](sekil/...)` biçiminde eklenmektedir.
 
 | Alan | Değer |
 |---|---|
@@ -53,7 +53,7 @@
 | G2-karisik | | | | | | |
 | G3-uzun | | | | | | |
 
-**Tablo 4. Verim hızı, p = P_fiz, son strateji.** "Katlama hızı" = Σ (n_kullanilan × n_periyot) / süre; çıktı CSV'sinden hesaplanır.
+**Tablo 4. Verim hızı, p = P_fiz, son strateji.** "Katlama hızı" = Σ (n_kullanilan × n_periyot) / süre; çıktı CSV'sinden hesaplanmaktadır.
 
 | Girdi | yıldız/s | katlama hızı (10⁹ nokta·periyot/s) |
 |---|---|---|
@@ -90,7 +90,7 @@
 
 | Sürüm | S/N 5–10 | S/N 10–15 | S/N 15–25 | Tümü | Yanlış alarm | Süre (s), p = P_fiz |
 |---|---|---|---|---|---|---|
-| Seri referans (öğretim üyesinin çıktısı) | | | | | | — |
+| Seri referans | | | | | | — |
 | Paralel (son strateji) | | | | | | |
 | Paralel + `--onbin 10` (İ3) | | | | | | |
 

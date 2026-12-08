@@ -11,11 +11,11 @@ Bu belge, ödevin Drive klasöründe yer alan ve "Ötegezegen avı" ödevi için
 | `tic_s61.txt` | Sektör 61'in tüm 2 dakikalık SPOC hedefleri (12.211 TIC) |
 | `toi.csv` | ExoFOP-TESS TOI listesinin kopyası (indirme: 2026-12-07) |
 
-Dilim kuralı: TIC numaraları sayısal olarak sıralanır; grup `g`, `sıra mod 17 = g − 1` olan yıldızları alır.
+Dilim kuralı: TIC numaraları sayısal olarak sıralanmaktadır; grup `g`, `sıra mod 17 = g − 1` olan yıldızları almaktadır.
 
 ## Hangi dosya hangi gruba ait?
 
-Grup numarası öğretim üyesi tarafından duyurulur. Her grup tarafından **yalnızca kendi numarasını taşıyan iki dosya** indirilir; klasörün tamamının indirilmesi gerekmemektedir. Örneğin 7 numaralı grup `grup07.lcb` ve `grup07_tic.txt` dosyalarını kullanır.
+Grup numarası, ödev deposundaki README'nin sonunda yer alan "Grup ve veri seti tahsisi" tablosunda verilmektedir. Her grup tarafından **yalnızca kendi numarasını taşıyan iki dosya ve ortak `toi.csv`** indirilmektedir; klasörün tamamının indirilmesi gerekmemektedir. Örneğin 7 numaralı grup tarafından `grup07.lcb`, `grup07_tic.txt` ve `toi.csv` kullanılmaktadır.
 
 | Grup | Işık eğrisi paketi | Yıldız listesi | Yıldız sayısı | Boyut | İlk … son TIC |
 |---|---|---|---|---|---|
@@ -37,20 +37,19 @@ Grup numarası öğretim üyesi tarafından duyurulur. Her grup tarafından **ya
 | 16 | `grup16.lcb` | `grup16_tic.txt` | 718 | 134 MB | 823128 … 842120088 |
 | 17 | `grup17.lcb` | `grup17_tic.txt` | 718 | 134 MB | 827160 … 842122137 |
 
-Gruplar birbirinden bağımsızdır: aynı yıldız iki grupta yer almaz ve 17 paketin birleşimi sektör 61'in tüm 2 dakikalık hedeflerini (12.211 yıldız) kapsar. `tic_s61.txt` ve `toi.csv` tüm gruplar için ortaktır; `toi.csv` aday karşılaştırması (katalog birleştirme) aşamasında kullanılır.
+Gruplar birbirinden bağımsızdır: aynı yıldız iki grupta yer almamaktadır ve 17 paketin birleşimi sektör 61'in tüm 2 dakikalık hedeflerini (12.211 yıldız) kapsamaktadır. `tic_s61.txt` ve `toi.csv` tüm gruplar için ortaktır; `toi.csv` aday karşılaştırması (katalog birleştirme) aşamasında kullanılmaktadır.
 
-Paketin doğru indirildiği şöyle denetlenir (depodaki `kod/` klasöründen):
+Paketin doğru indirildiği depodaki `kod/` klasöründe şu komutla denetlenmektedir; yıldız sayısı yukarıdaki tabloyla aynı olmalıdır:
 
 ```
-python3 -c "import lcb; y = lcb.oku('grup07.lcb'); print(len(y), 'yıldız')"
-./bls_seri -i grup07.lcb -o adaylar_grup07.csv
+python3 lcb.py grup07.lcb
 ```
 
 ## Kaynak ve işleme
 
 - **Kaynak:** NASA TESS görevi, sektör 61 (Ocak–Şubat 2023), SPOC 2 dakikalık ışık eğrileri (`*_lc.fits`), Mikulski Archive for Space Telescopes (MAST).
 - **İşleme:** `PDCSAP_FLUX` sütunu; `QUALITY == 0` olan ve sonlu değerli noktalar; akı medyana bölünmüştür; 500'den az noktası kalan yıldızlar atlanmıştır. Başka bir düzeltme yapılmamıştır.
-- **Yeniden üretim:** depodaki `kolektif/otegezegen_avi/kod/mast_indir.py` (`liste`, `dilim`, `indir`, `toi` alt komutları).
+- **Yeniden üretim:** Paketler ödev deposundaki `kod/mast_indir.py` ile (`liste`, `dilim`, `indir`, `toi` alt komutları) MAST'tan yeniden üretilebilmektedir. Ödev için bu adımın yinelenmesi gerekmemektedir.
 - Özgün veri MAST'ta herkese açıktır; bu klasördeki dosyalar yalnızca eğitim amaçlı kolaylık kopyasıdır.
 
 ## Atıf ve teşekkür

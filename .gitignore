@@ -8,3 +8,6 @@ kod/bls_seri
 kod/bls_paralel
 mast_onbellek/
 __pycache__/
+toi.csv
+grup*_tic.txt
+katalog_*.csv
