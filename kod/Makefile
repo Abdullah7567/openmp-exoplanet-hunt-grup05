@@ -5,10 +5,13 @@ CFLAGS  ?= -O3 -march=native -fopenmp -Wall -Wextra
 BENCH   := ../ortak
 PY      ?= python3
 
-all: bls_seri
+all: bls_seri bls_paralel
 
 bls_seri: bls_seri.c $(BENCH)/bench.h
 	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
+
+bls_paralel: bls_paralel.c $(BENCH)/bench.h
+	$(CC) $(CFLAGS) -DYONTEM_ADI='"dis_runtime"' -I$(BENCH) -o $@ $< -lm
 
 # ---------------------------------------------------------------- sentetik girdiler
 # Depoya konmaz; her makinede aynı tohumla aynı dosya üretilir.
