@@ -145,11 +145,11 @@ make ref             # G1, G2, G3 için seri referans çıktıları (*_seri.csv)
 ./bls_seri -i G2-karisik.lcb -o adaylar.csv --ref G2-karisik_seri.csv   # dogru sütunu için karşılaştırma
 ```
 
-Seri ölçüm `OMP_NUM_THREADS=1` ile alınmaktadır (bench.h `p` sütununa `omp_get_max_threads()` yazmaktadır). `--olc` seçeneğiyle sonuç, `BENCH_CSV` ortam değişkeninde belirtilen dosyaya eklenmektedir (varsayılan `sonuc/olcumler.csv`; klasörün önceden oluşturulması gerekmektedir).
+Seri ölçüm `OMP_NUM_THREADS=1` ile alınmaktadır (bench.h `p` sütununa `omp_get_max_threads()` yazmaktadır). `--olc` seçeneğiyle sonuç, `BENCH_CSV` ortam değişkeninde belirtilen dosyaya eklenmektedir (varsayılan `sonuc/olcumler.csv`; klasör önceden oluşturulmalıdır).
 
 Diğer seçenekler: `--pmin`, `--pmax` (gün), `--kutu` (dk), `--detrend` (gün), `--onbin` (dk, önceden binleme). Ölçülen bölge yalnızca hesaplamadır (detrend + BLS + aday özellikleri). Dosya okuma ve yazma ölçüme girmemektedir. Çıktı CSV sütunları: `tic, sektor, n, n_kullanilan, n_periyot, periyot_g, t0_btjd, sure_saat, derinlik_ppm, snr, sde, sr, n_gecis, derinlik_tek_ppm, derinlik_cift_ppm, ikincil_ppm`.
 
-Kodda `TODO(OpenMP)` ile işaretli yerler: yıldız döngüsü (`hepsini_isle`), periyot döngüsü ve tamponlar (`yildiz_ara`), spektrum düzeltme döngüsü, argmax/SDE indirgemesi, katlama döngüsü ve kutu tarama döngüsü (`bls_periyot`). Paralel sürüm `kod/bls_paralel.c` adıyla yazılmakta; `bench_kaydet` çağrısındaki yöntem adı `-DYONTEM_ADI=\"dis_dinamik\"` gibi bir derleme bayrağıyla verilmektedir.
+Kodda `TODO(OpenMP)` ile işaretli yerler: yıldız döngüsü (`hepsini_isle`), periyot döngüsü ve tamponlar (`yildiz_ara`), spektrum düzeltme döngüsü, argmax/SDE indirgemesi, katlama döngüsü ve kutu tarama döngüsü (`bls_periyot`). Paralel sürüm `kod/bls_paralel.c` adıyla yazılmalı; `bench_kaydet` çağrısındaki yöntem adı `-DYONTEM_ADI=\"dis_dinamik\"` gibi bir derleme bayrağıyla verilmelidir.
 
 ## 4. Paralelleştirme görevleri
 
@@ -157,20 +157,20 @@ Kodda `TODO(OpenMP)` ile işaretli yerler: yıldız döngüsü (`hepsini_isle`),
 
 | # | Adım | Öğrettiği kavram |
 |---|---|---|
-| Z1 | **Dış döngü.** Yıldız döngüsü `parallel for` ile paralelleştirilmektedir. `static`, `dynamic,1` ve `guided` schedule türleri G1 ve G2 üzerinde karşılaştırılmaktadır. | İş bölüşümü, yük dengesizliği, schedule seçimi |
-| Z2 | **İç döngü.** Tek yıldızın periyot döngüsü paralelleştirilmektedir. `S`, `C` tamponları paralel bölgenin içinde, thread başına bir kez ayrılmaktadır. Kutu sayısı `nb` periyotla büyüdüğü için iterasyon maliyeti eşit değildir. Chunk boyu seçilmekte ve bu seçim gerekçelendirilmektedir. | `private` veri, paralel bölge içinde bellek ayırma, false sharing, eşit olmayan iterasyonlar |
-| Z3 | **İndirgeme.** `Σ SR'` ve `Σ SR'^2` için `reduction(+:...)` kullanılmaktadır. argmax için `declare reduction` ile (değer, indeks) çifti tanımlanmaktadır. Eşitlik kuralı (eşit değerlerde küçük k'nın seçilmesi) korunmaktadır. Aksi hâlde sonuç seri sürümden farklı çıkabilir. | `reduction`, kullanıcı tanımlı indirgeme, determinizm |
-| Z4 | **İç içe paralellik kararı.** G1'de dış, G3'te iç döngü yeterlidir. G2 karışıktır: 8 yıldızın biri toplam işin yaklaşık yarısıdır. Üç girdinin üçünde de iyi çalışan tek bir strateji yazılmaktadır. Seçenekler: `omp_set_max_active_levels(2)` ile iç içe `parallel for`, ya da yıldız başına `task` ve periyot blokları için `taskloop`. Seçim ölçümle gerekçelendirilmektedir. | Nested parallelism, `task`/`taskloop`, aşırı abonelik (oversubscription) |
+| Z1 | **Dış döngü.** Yıldız döngüsü `parallel for` ile paralelleştirilmelidir. `static`, `dynamic,1` ve `guided` schedule türleri G1 ve G2 üzerinde karşılaştırılmalıdır. | İş bölüşümü, yük dengesizliği, schedule seçimi |
+| Z2 | **İç döngü.** Tek yıldızın periyot döngüsü paralelleştirilmelidir. `S`, `C` tamponları paralel bölgenin içinde, thread başına bir kez ayrılmalıdır. Kutu sayısı `nb` periyotla büyüdüğü için iterasyon maliyeti eşit değildir. Chunk boyu seçilmeli ve bu seçim gerekçelendirilmelidir. | `private` veri, paralel bölge içinde bellek ayırma, false sharing, eşit olmayan iterasyonlar |
+| Z3 | **İndirgeme.** `Σ SR'` ve `Σ SR'^2` için `reduction(+:...)` kullanılmalıdır. argmax için `declare reduction` ile (değer, indeks) çifti tanımlanmalıdır. Eşitlik kuralı (eşit değerlerde küçük k'nın seçilmesi) korunmalıdır. Aksi hâlde sonuç seri sürümden farklı çıkabilir. | `reduction`, kullanıcı tanımlı indirgeme, determinizm |
+| Z4 | **İç içe paralellik kararı.** G1'de dış, G3'te iç döngü yeterlidir. G2 karışıktır: 8 yıldızın biri toplam işin yaklaşık yarısıdır. Üç girdinin üçünde de iyi çalışan tek bir strateji yazılmalıdır. Seçenekler: `omp_set_max_active_levels(2)` ile iç içe `parallel for`, ya da yıldız başına `task` ve periyot blokları için `taskloop`. Seçim ölçümle gerekçelendirilmelidir. | Nested parallelism, `task`/`taskloop`, aşırı abonelik (oversubscription) |
 
 ### İleri adımlar (hız puanına ve rapora katkı)
 
 | # | Adım | Öğrettiği kavram |
 |---|---|---|
-| İ1 | **`simd`.** Katlama döngüsü ikiye ayrılmaktadır: kutu indeksini `#pragma omp simd` ile hesaplayan döngü ve saçılımlı toplama döngüsü. Kutu tarama döngüsü dallanmasız yazılmaktadır. `-fopt-info-vec` çıktısı rapora eklenmektedir. | Vektörleştirme, saçılımlı yazmanın vektörleşmemesi |
-| İ2 | **LPT sıralaması.** Yıldızlar tahmini maliyete (`n × T`) göre azalan sırada dağıtılmakta ve sonuç `dynamic,1` ile karşılaştırılmaktadır. | Liste zamanlaması, maliyet modeli |
-| İ3 | **Önceden binleme.** `--onbin 10` ile 2 dakikalık eğriler 10 dakikalık kutulara indirilmektedir. Kazanılan süre ve D kümesindeki geri bulma oranındaki değişim birlikte raporlanmaktadır. Bu adım sonucu değiştirdiği için referans karşılaştırması `--onbin` olmadan yapılmaktadır. | Algoritmik iyileştirme ile paralel hızlanmayı ayırma |
-| İ4 | **Detrend'in paralelleştirilmesi.** Kayan medyan her nokta için bağımsızdır. Yalnız iç paralellik kullanılan G3'te detrend'in seri payı Karp–Flatt ile ölçülmektedir. | Amdahl yasası, seri payı |
-| İ5 | **Donanım.** `OMP_PLACES=cores/threads`, `OMP_PROC_BIND=close/spread`. Sunucuda farklı hızda çekirdekler (P/E) varsa `dynamic` ile `static` farkı bu açıdan yorumlanmaktadır. | Thread bağlama, heterojen çekirdekler |
+| İ1 | **`simd`.** Katlama döngüsü ikiye ayrılmalıdır: kutu indeksini `#pragma omp simd` ile hesaplayan döngü ve saçılımlı toplama döngüsü. Kutu tarama döngüsü dallanmasız yazılmalıdır. `-fopt-info-vec` çıktısı rapora eklenmelidir. | Vektörleştirme, saçılımlı yazmanın vektörleşmemesi |
+| İ2 | **LPT sıralaması.** Yıldızlar tahmini maliyete (`n × T`) göre azalan sırada dağıtılmalı ve sonuç `dynamic,1` ile karşılaştırılmalıdır. | Liste zamanlaması, maliyet modeli |
+| İ3 | **Önceden binleme.** `--onbin 10` ile 2 dakikalık eğriler 10 dakikalık kutulara indirilmektedir. Kazanılan süre ve D kümesindeki geri bulma oranındaki değişim birlikte raporlanmalıdır. Bu adım sonucu değiştirdiği için referans karşılaştırması `--onbin` olmadan yapılmalıdır. | Algoritmik iyileştirme ile paralel hızlanmayı ayırma |
+| İ4 | **Detrend'in paralelleştirilmesi.** Kayan medyan her nokta için bağımsızdır. Yalnız iç paralellik kullanılan G3'te detrend'in seri payı Karp–Flatt ile ölçülmelidir. | Amdahl yasası, seri payı |
+| İ5 | **Donanım.** `OMP_PLACES=cores/threads`, `OMP_PROC_BIND=close/spread`. Sunucuda farklı hızda çekirdekler (P/E) varsa `dynamic` ile `static` farkı bu açıdan yorumlanmalıdır. | Thread bağlama, heterojen çekirdekler |
 
 ## 5. Veri ve dilimleme
 
@@ -190,7 +190,7 @@ Sentetik senaryolar: `gezegen` (yamuk biçimli geçiş, hedef S/N 5–25), `siny
 
 ### Sınıf provası (sentetik dilim)
 
-Gerçek veriye geçmeden önce tüm işlem hattı sentetik bir "sınıf kümesi" üzerinde denenmektedir. Her grubun dilimi, 1.700 yıldızlık kümede `sıra mod 17 = grup − 1` koşulunu sağlayan 100 yıldızdan oluşmaktadır ve her çalıştırmada aynıdır:
+Gerçek veriye geçmeden önce tüm işlem hattı sentetik bir "sınıf kümesi" üzerinde denenmelidir. Her grubun dilimi, 1.700 yıldızlık kümede `sıra mod 17 = grup − 1` koşulunu sağlayan 100 yıldızdan oluşmaktadır ve her çalıştırmada aynıdır:
 
 ```bash
 python3 sentetik_uret.py --yildiz 1700 --grup 07 --toplam 17 -o prova_grup07.lcb \
@@ -204,9 +204,9 @@ python3 sentetik_uret.py --yildiz 1700 --grup 07 --toplam 17 -o prova_grup07.lcb
 Gerçek veri hazır paketler hâlinde [Deney Sonu Ödevi Veri Setleri](https://drive.google.com/drive/folders/19oTgUlT5caxayz8XfvqpnCJqI2KuR_c1?usp=drive_link) (bil.omu linki) klasöründe bulunmaktadır. MAST'tan ayrıca indirme yapılması gerekmemektedir.
 
 1. Grubun numarası bu belgenin sonundaki [grup ve veri seti tahsisi](#grup-ve-veri-seti-tahsisi) tablosunda yer almaktadır.
-2. Drive klasöründen yalnızca üç dosya indirilmektedir: grubun paketi, grubun TIC listesi ve ortak TOI listesi. Örneğin 7 numaralı grup için bu dosyalar `grup07.lcb`, `grup07_tic.txt` ve `toi.csv`'dir.
-3. Dosyalar `kod/` klasörüne konmaktadır; `.gitignore` bu dosyaların depoya girmesini engellemektedir.
-4. Paket paralel sürümle işlenmekte ve çıktı TOI listesiyle eşleştirilmektedir:
+2. Drive klasöründen yalnızca üç dosya indirilmelidir: grubun paketi, grubun TIC listesi ve ortak TOI listesi. Örneğin 7 numaralı grup için bu dosyalar `grup07.lcb`, `grup07_tic.txt` ve `toi.csv`'dir.
+3. Dosyalar `kod/` klasörüne konmalıdır; `.gitignore` bu dosyaların depoya girmesini engellemektedir.
+4. Paket paralel sürümle işlenmeli ve çıktı TOI listesiyle eşleştirilmelidir:
 
 ```bash
 cd kod
@@ -215,7 +215,7 @@ python3 lcb.py grup07.lcb                       # paket özeti: yıldız ve nokt
 python3 katalog_birlestir.py ../sonuc/adaylar_grup07_s61.csv --toi toi.csv -o katalog_grup07.csv
 ```
 
-Grupların dilimleri örtüşmemektedir. Paketlerin içeriği, kaynağı ve atıf metinleri [`VERI_KAYNAGI.md`](VERI_KAYNAGI.md) belgesinde verilmektedir; veri kullanıldığında bu atıflar yapılmaktadır.
+Grupların dilimleri örtüşmemektedir. Paketlerin içeriği, kaynağı ve atıf metinleri [`VERI_KAYNAGI.md`](VERI_KAYNAGI.md) belgesinde verilmektedir; veri kullanıldığında bu atıflar yapılmalıdır.
 
 **Verinin özellikleri (sektör 61):**
 
@@ -246,7 +246,7 @@ Dilim kuralı şudur: TIC numaraları sayısal olarak sıralanmakta, `g` numaral
    ```bash
    python3 degerlendir.py --aday D_adaylar.csv --gercek D-dogrulama_gercek.csv
    ```
-   Gezegen enjekte edilen yıldızda SDE ≥ 7 ve |P/P_gerçek − 1| < 0,005 ise geçiş "bulundu" sayılmaktadır. Sonuç S/N aralıklarına göre tablolanmaktadır. Sinyalsiz yıldızlarda SDE ≥ 7 yanlış alarmdır. Paralel sürümün oranı seri sürümünkiyle aynı olmalıdır. `--onbin` gibi algoritmik değişikliklerde fark raporlanmaktadır.
+   Gezegen enjekte edilen yıldızda SDE ≥ 7 ve |P/P_gerçek − 1| < 0,005 ise geçiş "bulundu" sayılmaktadır. Sonuç S/N aralıklarına göre tablolanmaktadır. Sinyalsiz yıldızlarda SDE ≥ 7 yanlış alarmdır. Paralel sürümün oranı seri sürümünkiyle aynı olmalıdır. `--onbin` gibi algoritmik değişikliklerde fark raporlanmalıdır.
 3. **Hızlanma tablosu:** `python3 degerlendir.py --olcum sonuc/olcumler.csv` her girdi, yöntem ve p için medyan süreyi, S, E ve Karp–Flatt e değerlerini yazmaktadır. `dogru = 0` olan satırlar hesaba katılmamaktadır.
 4. **Dilim denetimi:** Değerlendirmede her grubun dilim paketinden her 20. yıldız alınmakta (`lcb.py --adim 20`), seri kodla çalıştırılmakta ve grubun dilim çıktısıyla `degerlendir.py --ref` ile karşılaştırılmaktadır. Ayrıca dilimdeki her TIC için çıktıda bir satır olup olmadığı kontrol edilmektedir.
 
@@ -296,8 +296,8 @@ Sınıf sonunda üç ürün elde edilmektedir:
 
 [Ölçüm kuralları](OLCUM_KURALLARI.md) belgesindeki kurallar (bench.h, thread sayıları, `OMP_PLACES=cores OMP_PROC_BIND=close`, iş kuyruğu, tek iş) aynen geçerlidir. Bu ödeve özgü ek kurallar:
 
-- G1, G2 ve G3 ölçümleri iş kuyruğu üzerinden alınmaktadır. Seri ölçümün her girdi için bir kez alınması yeterlidir; toplam seri süre birkaç dakikadır.
-- Grup dilimi kuyrukta paralel sürümle bir kez işlenmektedir. Seri sürüm dilimin tamamında çalıştırılmamaktadır.
+- G1, G2 ve G3 ölçümleri iş kuyruğu üzerinden alınmalıdır. Seri ölçümün her girdi için bir kez alınması yeterlidir; toplam seri süre birkaç dakikadır.
+- Grup dilimi kuyrukta paralel sürümle bir kez işlenmelidir. Seri sürüm dilimin tamamında çalıştırılmamalıdır.
 
 ## 9. Teslim ve notlandırma
 
@@ -305,16 +305,16 @@ Sınıf sonunda üç ürün elde edilmektedir:
 
 Her grup, bu depodan alınan **public bir fork** üzerinde çalışmakla yükümlüdür. Başka bir depo türü (template'ten kopya, private depo vb.) kabul edilmemektedir.
 
-1. Depo, grup sözcüsü tarafından GitHub'daki **Fork** düğmesiyle kendi hesabına kopyalanmaktadır. Fork'a `openmp-exoplanet-hunt-grupNN` adı verilmektedir (ör. `openmp-exoplanet-hunt-grup07`).
-2. Grup arkadaşları, sözcü tarafından **Settings → Collaborators** üzerinden depoya eklenmektedir.
-3. Depo her üye tarafından klonlanmakta; her üyenin çalışması kendi GitHub hesabıyla commit'lenip push edilmektedir. Görev dağılımı commit geçmişinden de izlenmektedir.
-4. Ana depoda bir düzeltme yapılması durumunda değişiklikler, fork sayfasındaki **Sync fork** düğmesiyle grup deposuna alınmaktadır.
+1. Depo, grup sözcüsü tarafından GitHub'daki **Fork** düğmesiyle kendi hesabına kopyalanmalıdır. Fork'a `openmp-exoplanet-hunt-grupNN` adı verilmelidir (ör. `openmp-exoplanet-hunt-grup07`).
+2. Grup arkadaşları, sözcü tarafından **Settings → Collaborators** üzerinden depoya eklenmelidir.
+3. Depo her üye tarafından klonlanmalı; her üyenin çalışması kendi GitHub hesabıyla commit'lenip push edilmelidir. Görev dağılımı commit geçmişinden de izlenmektedir.
+4. Ana depoda bir düzeltme yapılması durumunda değişiklikler, fork sayfasındaki **Sync fork** düğmesiyle grup deposuna alınmalıdır.
 
 Public bir deponun fork'u private yapılamamaktadır; bu nedenle grup depoları çalışma süresince herkese açıktır. Tüm fork'lar ana deponun **Forks** sayfasında listelenmekte; her fork'un ana depodan farkı GitHub'ın **Compare** görünümüyle izlenebilmektedir.
 
 ### 9.2. Teslim deposunun görünümü
 
-Teslim anında grup deposunun aşağıdaki düzende olması gerekmektedir. "←" ile işaretli dosyalar grup tarafından eklenmekte ya da doldurulmaktadır; işaretsiz dosyalar ana depodan geldiği gibi bırakılmaktadır.
+Teslim anında grup deposu aşağıdaki düzende olmalıdır. "←" ile işaretli dosyalar grup tarafından eklenmeli ya da doldurulmalıdır; işaretsiz dosyalar ana depodan geldiği gibi bırakılmalıdır.
 
 ```
 openmp-exoplanet-hunt-grupNN/            (forked from Omu-Ceng-Research/openmp-exoplanet-hunt)
@@ -336,30 +336,30 @@ openmp-exoplanet-hunt-grupNN/            (forked from Omu-Ceng-Research/openmp-e
 └── sekil/                            ←  ödevin şekillerine ek olarak raporda kullanılan grafikler
 ```
 
-- **Rapor:** PDF olarak değil, [`RAPOR.md`](RAPOR.md) şablonu doldurularak hazırlanmaktadır. Bölüm 10'daki tablolar şablonda boş olarak yer almaktadır.
-- **Veri:** Veri paketleri (`*.lcb`), MAST önbelleği ve derlenmiş programlar depoya konmamaktadır; `.gitignore` bu dosyaları zaten dışarıda bırakmaktadır.
+- **Rapor:** PDF olarak değil, [`RAPOR.md`](RAPOR.md) şablonu doldurularak hazırlanmalıdır. Bölüm 10'daki tablolar şablonda boş olarak yer almaktadır.
+- **Veri:** Veri paketleri (`*.lcb`), MAST önbelleği ve derlenmiş programlar depoya konmamalıdır; `.gitignore` bu dosyaları zaten dışarıda bırakmaktadır.
 - **Değiştirilmeyen dosyalar:** `bls_seri.c`, `bench.h` ve yardımcı araçlarda yapılan değişiklikler Compare görünümünde görülmekte ve ilgili ölçümlerin geçersiz sayılmasına yol açmaktadır.
-- **Kişisel veri:** Depo public olduğundan öğrenci numaraları yalnızca ilk 2 ve son 3 hanesiyle (ör. 23\*\*\*490) yazılmaktadır.
+- **Kişisel veri:** Depo public olduğundan öğrenci numaraları yalnızca ilk 2 ve son 3 hanesiyle (ör. 23\*\*\*490) yazılmalıdır.
 
 ### 9.3. Grup videosu
 
-Her grup, çevrim içi bir toplantıda (Google Meet, Zoom vb.) 3–4 dakikalık bir video kaydetmekle yükümlüdür. Kayıt boyunca tüm üyelerin kamerasının açık olması ve üyelerin sırayla söz alması gerekmektedir. Şekil ve tablolar için ekran paylaşımı kullanılabilir. Video aşağıdaki akışla hazırlanmaktadır:
+Her grup, çevrim içi bir toplantıda (Google Meet, Zoom vb.) 3–4 dakikalık bir video kaydetmekle yükümlüdür. Kayıt boyunca tüm üyelerin kamerası açık olmalı ve üyeler sırayla söz almalıdır. Şekil ve tablolar için ekran paylaşımı kullanılabilir. Video aşağıdaki akışla hazırlanmalıdır:
 
 | Bölüm | Süre | İçerik |
 |---|---|---|
-| Tanışma | ≈ 45 sn | Her üye adını ve soyadını, teknik ilgi alanlarını ve grupta üstlendiği adımları (Z/İ) anlatmaktadır. |
+| Tanışma | ≈ 45 sn | Her üye adını ve soyadını, teknik ilgi alanlarını ve grupta üstlendiği adımları (Z/İ) anlatmalıdır. |
 | Problem | ≈ 30 sn | Geçiş yönteminin ve BLS'nin kısa özeti; problemin neden paralelleştirmeye uygun olduğu. |
-| Strateji | ≈ 60 sn | Z4 kararı: seçilen strateji ve diğer stratejilerin hangi girdide neden geride kaldığı. En az bir hızlanma grafiği gösterilmektedir. |
+| Strateji | ≈ 60 sn | Z4 kararı: seçilen strateji ve diğer stratejilerin hangi girdide neden geride kaldığı. En az bir hızlanma grafiği gösterilmelidir. |
 | Sonuçlar | ≈ 45 sn | G2'de p = P_fiz hızlanması, D kümesindeki geri bulma oranı, dilimdeki güçlü aday sayısı ve bir adayın tanı şekli. |
 | Kapanış | ≈ 30 sn | En çok zorlanılan nokta ve çalışmadan öğrenilenler. |
 
-Her üyenin en az iki bölümde söz alması ve konuşma sürelerinin üyeler arasında yaklaşık eşit olması gerekmektedir. Video, grup sözcüsünün bil.omu Drive alanına yüklenmekte ve paylaşım ayarı "Ondokuz Mayıs Üniversitesi içindeki bağlantıya sahip herkes" olarak yapılmaktadır. Video linki yalnızca teslim formu üzerinden gönderilmektedir. Video üyelerin görüntüsünü içerdiğinden linki public depoya ve `RAPOR.md`'ye konmamaktadır.
+Her üye en az iki bölümde söz almalıdır; konuşma süreleri üyeler arasında yaklaşık eşit olmalıdır. Video, grup sözcüsünün bil.omu Drive alanına yüklenmeli ve paylaşım ayarı "Ondokuz Mayıs Üniversitesi içindeki bağlantıya sahip herkes" olarak yapılmalıdır. Video linki yalnızca teslim formu üzerinden gönderilmelidir. Video üyelerin görüntüsünü içerdiğinden linki public depoya ve `RAPOR.md`'ye konmamalıdır.
 
 **İngilizce sunum yapan gruplara bonus puan verilecektir.**
 
 ### 9.4. Gönderim
 
-Son teslim tarihinde grup sözcüsü tarafından bil.omu Google Classroom'daki teslim formu doldurulmaktadır. Formda üç bilgi istenmektedir:
+Son teslim tarihinde grup sözcüsü tarafından bil.omu Google Classroom'daki teslim formu doldurulmalıdır. Formda üç bilgi istenmektedir:
 
 1. Grup deposunun linki (ör. `github.com/kullanici/openmp-exoplanet-hunt-grup07`),
 2. Teslim edilen son commit'in hash'i (ör. `a1b2c3d`),
@@ -367,7 +367,7 @@ Son teslim tarihinde grup sözcüsü tarafından bil.omu Google Classroom'daki t
 
 Değerlendirme yalnızca formda bildirilen commit üzerinden yapılmaktadır; sonraki commit'ler dikkate alınmamaktadır. Commit hash'i, GitHub'da deponun ana sayfasındaki son commit satırında ya da `git log -1 --format=%h` komutunun çıktısında görülebilmektedir.
 
-Gruplar arasında fikir alışverişi serbesttir; başka bir gruptan alınan fikir ya da kod parçası `RAPOR.md`'nin 9. bölümünde belirtilmektedir. Savunmada her öğrenci kendi yazdığı kodu açıklamakla yükümlüdür.
+Gruplar arasında fikir alışverişi serbesttir; başka bir gruptan alınan fikir ya da kod parçası `RAPOR.md`'nin 9. bölümünde belirtilmelidir. Savunmada her öğrenci kendi yazdığı kodu açıklayabilmelidir.
 
 ### 9.5. Notlandırma
 
@@ -379,7 +379,7 @@ Gruplar arasında fikir alışverişi serbesttir; başka bir gruptan alınan fik
 
 ## 10. Doldurulacak tablolar
 
-Aşağıdaki tablolar [`RAPOR.md`](RAPOR.md) şablonunda da yer almaktadır; tablolar o dosyada doldurulmaktadır.
+Aşağıdaki tablolar [`RAPOR.md`](RAPOR.md) şablonunda da yer almaktadır; tablolar o dosyada doldurulmalıdır.
 
 **Tablo 1. Ölçüm ortamı**
 
@@ -491,19 +491,19 @@ Aşağıdaki tablolar [`RAPOR.md`](RAPOR.md) şablonunda da yer almaktadır; tab
 - Lightkurve Collaboration, "Lightkurve: Kepler and TESS time series analysis in Python," Astrophysics Source Code Library, ascl:1812.013, 2018.
 - OpenMP Architecture Review Board, *OpenMP Application Programming Interface*, sürüm 5.2, 2021. (`declare reduction`, `taskloop`, `simd`)
 
-> Not: Künyeler rapora konmadan önce DOI üzerinden doğrulanmaktadır.
+> Not: Künyeler rapora konmadan önce DOI üzerinden doğrulanmalıdır.
 
 
 ## Lisans
 
-Kaynak kod (`kod/`, `ortak/`, `sekil/*.py`) [MIT Lisansı](LICENSE) ile, ödev metni ve şekiller [CC BY 4.0](LICENSE-CC-BY-4.0.md) ile lisanslanmıştır. TESS verisinin kendisi bu lisansların kapsamında değildir; veri kullanımında [`VERI_KAYNAGI.md`](VERI_KAYNAGI.md) içindeki atıflar yapılmaktadır.
+Kaynak kod (`kod/`, `ortak/`, `sekil/*.py`) [MIT Lisansı](LICENSE) ile, ödev metni ve şekiller [CC BY 4.0](LICENSE-CC-BY-4.0.md) ile lisanslanmıştır. TESS verisinin kendisi bu lisansların kapsamında değildir; veri kullanımında [`VERI_KAYNAGI.md`](VERI_KAYNAGI.md) içindeki atıflar yapılmalıdır.
 
 Hazırlayan: İsmail Hakkı Turan, Ondokuz Mayıs Üniversitesi Bilgisayar Mühendisliği, 2026.
 
 
 ## Grup ve veri seti tahsisi
 
-Veri setleri grup oluşma sırasına göre tahsis edilmektedir. Her grup, yalnızca kendi satırındaki dosyalarla çalışmakla yükümlüdür (dosyalar [Drive klasöründedir](https://drive.google.com/drive/folders/19oTgUlT5caxayz8XfvqpnCJqI2KuR_c1?usp=drive_link), bil.omu linki).
+Veri setleri grup oluşma sırasına göre tahsis edilmektedir. Her grup, yalnızca kendi satırındaki dosyalarla çalışmalıdır (dosyalar [Drive klasöründedir](https://drive.google.com/drive/folders/19oTgUlT5caxayz8XfvqpnCJqI2KuR_c1?usp=drive_link), bil.omu linki).
 
 | Grup | Sözcü öğrenci no | Veri dosyaları |
 |---|---|---|

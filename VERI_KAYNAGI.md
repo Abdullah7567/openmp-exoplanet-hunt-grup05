@@ -15,7 +15,7 @@ Dilim kuralı: TIC numaraları sayısal olarak sıralanmaktadır; grup `g`, `sı
 
 ## Hangi dosya hangi gruba ait?
 
-Grup numarası, ödev deposundaki README'nin sonunda yer alan "Grup ve veri seti tahsisi" tablosunda verilmektedir. Her grup tarafından **yalnızca kendi numarasını taşıyan iki dosya ve ortak `toi.csv`** indirilmektedir; klasörün tamamının indirilmesi gerekmemektedir. Örneğin 7 numaralı grup tarafından `grup07.lcb`, `grup07_tic.txt` ve `toi.csv` kullanılmaktadır.
+Grup numarası, ödev deposundaki README'nin sonunda yer alan "Grup ve veri seti tahsisi" tablosunda verilmektedir. Her grup tarafından **yalnızca kendi numarasını taşıyan iki dosya ve ortak `toi.csv`** indirilmelidir; klasörün tamamının indirilmesi gerekmemektedir. Örneğin 7 numaralı grup tarafından `grup07.lcb`, `grup07_tic.txt` ve `toi.csv` kullanılmaktadır.
 
 | Grup | Işık eğrisi paketi | Yıldız listesi | Yıldız sayısı | Boyut | İlk … son TIC |
 |---|---|---|---|---|---|
@@ -54,7 +54,7 @@ python3 lcb.py grup07.lcb
 
 ## Atıf ve teşekkür
 
-Bu veri kullanılarak hazırlanan rapor, sunum ve yayınlarda aşağıdaki atıflar yapılmaktadır:
+Bu veri kullanılarak hazırlanan rapor, sunum ve yayınlarda aşağıdaki atıflar yapılmalıdır:
 
 - *This work includes data collected by the TESS mission. Funding for the TESS mission is provided by NASA's Science Mission Directorate.*
 - TESS SPOC 2 dakikalık ışık eğrileri, MAST: doi:10.17909/t9-nmc8-f686
