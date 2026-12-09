@@ -17,6 +17,8 @@
 
 [Z1–Z4 adımlarının nasıl gerçeklendiği anlatılmalıdır. Z4 kararı ölçümle gerekçelendirilmelidir: hangi strateji neden seçilmiştir, diğerleri hangi girdide neden geride kalmıştır. Yapılan ileri adımlar (İ1–İ5) belirtilmelidir.]
 
+**Z3.** Düzeltilmiş spektrumun toplamı ve kareleri toplamı `reduction(+:top, top2)` ile hesaplandı. En büyük değer ve indeksi `declare reduction` ile birlikte seçildi. Değerler eşitse küçük `k` kazanır. `k_en`, paralel döngü tamamlandıktan sonra belirlenir.
+
 ## 3. Ölçüm ortamı
 
 **Tablo 1. Ölçüm ortamı**
@@ -95,6 +97,8 @@
 | Paralel + `--onbin 10` (İ3) | | | | | | |
 
 [Paralel sürümün seri sürümle aynı adayları verip vermediği; `--onbin` kullanıldıysa geri bulmadaki değişim.]
+
+**Z3 yerel doğruluk kontrolü.** WSL 2 Ubuntu’da GCC 15.2.0 ile derlenen `ic_dynamic16_z3` sürümü `--ref` ile seri referansa karşı kontrol edildi. Hem 1 hem 4 thread ile G1-ffi’de 64/64, G2-karisik’te 8/8 ve G3-uzun’da 1/1 yıldız uyumlu çıktı.
 
 ## 6. Gerçek veri sonucu
 

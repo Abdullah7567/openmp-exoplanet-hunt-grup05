@@ -251,6 +251,21 @@ static void ozellikler(const double *tt, const float *x, int m, Aday *c)
     free(gor);
 }
 
+typedef struct {
+    double deger;
+    int indeks;
+} SpektrumTepe;
+
+static inline SpektrumTepe daha_iyi_tepe(SpektrumTepe a, SpektrumTepe b)
+{
+    if (b.deger > a.deger || (b.deger == a.deger && b.indeks < a.indeks))
+        return b;
+    return a;
+}
+
+#pragma omp declare reduction(spektrum_argmax : SpektrumTepe : \
+    omp_out = daha_iyi_tepe(omp_out, omp_in)) initializer(omp_priv = omp_orig)
+
 /* Tek yıldızın tüm işi: detrend + BLS + aday özellikleri. */
 static void yildiz_ara(const Yildiz *y, const Ayar *a, Aday *c)
 {
@@ -322,15 +337,18 @@ static void yildiz_ara(const Yildiz *y, const Ayar *a, Aday *c)
     }
     free(med);
 
-    /* En iyi periyot = argmax SR (eşitlikte küçük k kazanır) ve SDE için ortalama/std.
-     * TODO(OpenMP) [reduction]: toplamlar reduction(+:...), argmax için kullanıcı tanımlı
-     * reduction (declare reduction) ya da thread-yerel en iyi + birleştirme. */
-    int k_en = 0;
+    /* Düzeltilmiş spektrumun toplamları ve tepesi (eşitlikte küçük k). */
+    SpektrumTepe tepe = { srd[0], 0 };
     double top = 0.0, top2 = 0.0;
+    #pragma omp parallel for schedule(static) reduction(+:top, top2) \
+        reduction(spektrum_argmax:tepe)
     for (int k = 0; k < nf; k++) {
-        top += srd[k]; top2 += srd[k] * srd[k];
-        if (srd[k] > srd[k_en]) k_en = k;
+        double deger = srd[k];
+        top += deger;
+        top2 += deger * deger;
+        tepe = daha_iyi_tepe(tepe, (SpektrumTepe){ deger, k });
     }
+    int k_en = tepe.indeks;
     double ort = top / nf, std = sqrt(fmax(top2 / nf - ort * ort, 1e-30));
 
     double P = 1.0 / (fmin * exp(k_en * lnadim));
