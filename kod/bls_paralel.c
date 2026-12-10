@@ -1,5 +1,5 @@
-/* bls_seri.c — TESS ışık eğrilerinde Box Least Squares (BLS) ile geçiş araması.
- * Seri referans sürüm. Kovács, Zucker & Mazeh (2002) yöntemi; faz katlama + binleme.
+/* bls_paralel.c — TESS ışık eğrilerinde OpenMP ile BLS geçiş araması.
+ * Z4: tek thread takımı, yıldız görevleri ve periyot blokları için taskloop.
  *
  * Her yıldız için:
  *   1. Detrend: kayan medyan (pencere W gün) ile normalize, yukarı aykırı noktaları (parlama) at.
@@ -13,21 +13,41 @@
  *
  * Derleme : make
  * Çalıştırma:
- *   ./bls_seri -i test.lcb -o adaylar_seri.csv                 (tek koşu, süre yazar)
- *   ./bls_seri -i test.lcb -o adaylar.csv --olc                (bench.h: 1 ısınma + 5 tekrar, CSV'ye kayıt)
- *   ./bls_seri -i test.lcb -o adaylar.csv --ref adaylar_seri.csv   (referansla karşılaştır)
+ *   ./bls_paralel -i test.lcb -o adaylar.csv --strateji task
+ *   ./bls_paralel -i test.lcb -o adaylar.csv --olc --ref adaylar_seri.csv
  */
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
+#include <limits.h>
 #include <omp.h>
 #include "bench.h"
 
-#ifndef YONTEM_ADI
-#define YONTEM_ADI "seri"
-#endif
+typedef enum { DIS_STATIC, DIS_DYNAMIC, DIS_GUIDED, IC, TASK } Strateji;
+typedef struct {
+    Strateji strateji;
+    int chunk;                 /* yalnız iç paralellik: dynamic chunk */
+    int blok;                  /* taskloop: bir bloktaki periyot sayısı */
+} ParalelAyar;
+
+static const char *const strateji_adlari[] = {
+    "dis_static", "dis_dynamic", "dis_guided", "ic", "task"
+};
+
+static int pozitif_tamsayi(const char *metin)
+{
+    char *son;
+    errno = 0;
+    long deger = strtol(metin, &son, 10);
+    if (errno || son == metin || *son || deger < 1 || deger > INT_MAX) {
+        fprintf(stderr, "pozitif tamsayı bekleniyor: %s\n", metin);
+        exit(1);
+    }
+    return (int)deger;
+}
 
 /* ------------------------------------------------------------------ veri yapıları */
 typedef struct {
@@ -267,8 +287,10 @@ static inline SpektrumTepe daha_iyi_tepe(SpektrumTepe a, SpektrumTepe b)
     omp_out = daha_iyi_tepe(omp_out, omp_in)) initializer(omp_priv = omp_orig)
 
 /* Tek yıldızın tüm işi: detrend + BLS + aday özellikleri. */
-static void yildiz_ara(const Yildiz *y, const Ayar *a, Aday *c)
+static void yildiz_ara(const Yildiz *y, const Ayar *a, Aday *c, const ParalelAyar *pa)
 {
+    const int ic = pa->strateji == IC;
+    const int blok = pa->blok;
     double *tt = malloc((size_t)y->n * sizeof(double));
     float *x = malloc((size_t)y->n * sizeof(float));
     int m = detrend(y, a->detrend_gun, tt, x);
@@ -283,30 +305,52 @@ static void yildiz_ara(const Yildiz *y, const Ayar *a, Aday *c)
     int nbmax = (int)ceil(1.0 / fmin / a->kutu_gun) + 1;
     double *sr = malloc((size_t)nf * sizeof(double));
 
-    /* TODO(OpenMP) [iç paralellik]: periyot döngüsünü paralelleştirin. Tampon her thread'e
-     * özel olmalı (paralel bölgenin içinde ayırın). sr[k] her k için bağımsızdır. */
-        /* Bu tampon, aşağıdaki son periyot hesabı için kalıyor. */
+    /* Son kazanan periyodun yeniden hesabında kullanılan özgün tampon. */
     Tampon tb = { malloc((size_t)(nbmax + kmax + 2) * sizeof(double)),
                   malloc((size_t)(nbmax + kmax + 2) * sizeof(double)) };
 
-    #pragma omp parallel
-    {
-        Tampon yerel = {
-            malloc((size_t)(nbmax + kmax + 2) * sizeof(double)),
-            malloc((size_t)(nbmax + kmax + 2) * sizeof(double))
-        };
-
-        #pragma omp for schedule(dynamic,16)
-        for (int k = 0; k < nf; k++) {
-            double P = 1.0 / (fmin * exp(k * lnadim));
-            int j, d;
-            double s, r;
-            sr[k] = sqrt(bls_periyot(
-                tt, x, m, P, a, &yerel, &j, &d, &s, &r));
+    if (pa->strateji == TASK) {
+        int nblok = (nf - 1) / blok + 1;
+        /* Her blok görevinin kendi tamponu vardır; thread başına paylaşılan bir
+         * tampon, görev beklerken başka bir görevce bozulabilirdi.
+         * Örtük taskgroup bütün blokları bitirmeden sonraki aşamaya geçmez. */
+        #pragma omp taskloop grainsize(1) shared(sr)
+        for (int b = 0; b < nblok; b++) {
+            Tampon yerel = {
+                malloc((size_t)(nbmax + kmax + 2) * sizeof(double)),
+                malloc((size_t)(nbmax + kmax + 2) * sizeof(double))
+            };
+            int bas = b * blok;
+            int son = nf - bas < blok ? nf : bas + blok;
+            for (int k = bas; k < son; k++) {
+                double P = 1.0 / (fmin * exp(k * lnadim));
+                int j, d;
+                double s, r;
+                sr[k] = sqrt(bls_periyot(tt, x, m, P, a, &yerel, &j, &d, &s, &r));
+            }
+            free(yerel.S);
+            free(yerel.C);
         }
+    } else {
+        #pragma omp parallel if(ic)
+        {
+            Tampon yerel = {
+                malloc((size_t)(nbmax + kmax + 2) * sizeof(double)),
+                malloc((size_t)(nbmax + kmax + 2) * sizeof(double))
+            };
 
-        free(yerel.S);
-        free(yerel.C);
+            #pragma omp for schedule(dynamic,pa->chunk)
+            for (int k = 0; k < nf; k++) {
+                double P = 1.0 / (fmin * exp(k * lnadim));
+                int j, d;
+                double s, r;
+                sr[k] = sqrt(bls_periyot(
+                    tt, x, m, P, a, &yerel, &j, &d, &s, &r));
+            }
+
+            free(yerel.S);
+            free(yerel.C);
+        }
     }
 
     /* Spektrum düzeltme: SR(P) uzun periyotlara doğru yükselir (daha çok faz denemesi, daha az
@@ -316,37 +360,66 @@ static void yildiz_ara(const Yildiz *y, const Ayar *a, Aday *c)
     int na = (nf - 1) / SPEKTRUM_ADIM + 1;
     double *med = malloc((size_t)na * sizeof(double));
     double *srd = malloc((size_t)nf * sizeof(double));
-    #pragma omp parallel
-    {
-        double *tp = malloc((2 * SPEKTRUM_YARIM + 1) * sizeof(double));
-        #pragma omp for schedule(static)
-	for (int q = 0; q < na; q++) {
+    if (pa->strateji == TASK) {
+        #pragma omp taskloop grainsize(blok) shared(med)
+        for (int q = 0; q < na; q++) {
+            double tp[2 * SPEKTRUM_YARIM + 1];
             int k = q * SPEKTRUM_ADIM;
             int lo = k - SPEKTRUM_YARIM < 0 ? 0 : k - SPEKTRUM_YARIM;
             int hi = k + SPEKTRUM_YARIM >= nf ? nf - 1 : k + SPEKTRUM_YARIM;
             memcpy(tp, sr + lo, (size_t)(hi - lo + 1) * sizeof(double));
             med[q] = secim_d(tp, hi - lo + 1, (hi - lo + 1) / 2);
         }
-        free(tp);
-    }
-    #pragma omp parallel for schedule(static)
-    for (int k = 0; k < nf; k++) {
-        int q = k / SPEKTRUM_ADIM;
-        double w = (double)(k - q * SPEKTRUM_ADIM) / SPEKTRUM_ADIM;
-        srd[k] = sr[k] - (q + 1 < na ? (1.0 - w) * med[q] + w * med[q + 1] : med[q]);
+        #pragma omp taskloop grainsize(blok) shared(srd)
+        for (int k = 0; k < nf; k++) {
+            int q = k / SPEKTRUM_ADIM;
+            double w = (double)(k - q * SPEKTRUM_ADIM) / SPEKTRUM_ADIM;
+            srd[k] = sr[k] - (q + 1 < na ? (1.0 - w) * med[q] + w * med[q + 1] : med[q]);
+        }
+    } else {
+        #pragma omp parallel if(ic)
+        {
+            double *tp = malloc((2 * SPEKTRUM_YARIM + 1) * sizeof(double));
+            #pragma omp for schedule(static)
+            for (int q = 0; q < na; q++) {
+                int k = q * SPEKTRUM_ADIM;
+                int lo = k - SPEKTRUM_YARIM < 0 ? 0 : k - SPEKTRUM_YARIM;
+                int hi = k + SPEKTRUM_YARIM >= nf ? nf - 1 : k + SPEKTRUM_YARIM;
+                memcpy(tp, sr + lo, (size_t)(hi - lo + 1) * sizeof(double));
+                med[q] = secim_d(tp, hi - lo + 1, (hi - lo + 1) / 2);
+            }
+            free(tp);
+        }
+        #pragma omp parallel for if(ic) schedule(static)
+        for (int k = 0; k < nf; k++) {
+            int q = k / SPEKTRUM_ADIM;
+            double w = (double)(k - q * SPEKTRUM_ADIM) / SPEKTRUM_ADIM;
+            srd[k] = sr[k] - (q + 1 < na ? (1.0 - w) * med[q] + w * med[q + 1] : med[q]);
+        }
     }
     free(med);
 
     /* Düzeltilmiş spektrumun toplamları ve tepesi (eşitlikte küçük k). */
     SpektrumTepe tepe = { srd[0], 0 };
     double top = 0.0, top2 = 0.0;
-    #pragma omp parallel for schedule(static) reduction(+:top, top2) \
-        reduction(spektrum_argmax:tepe)
-    for (int k = 0; k < nf; k++) {
-        double deger = srd[k];
-        top += deger;
-        top2 += deger * deger;
-        tepe = daha_iyi_tepe(tepe, (SpektrumTepe){ deger, k });
+    if (pa->strateji == TASK) {
+        #pragma omp taskloop grainsize(blok) reduction(+:top, top2) \
+            reduction(spektrum_argmax:tepe)
+        for (int k = 0; k < nf; k++) {
+            double deger = srd[k];
+            top += deger;
+            top2 += deger * deger;
+            tepe = daha_iyi_tepe(tepe, (SpektrumTepe){ deger, k });
+        }
+    } else {
+        #pragma omp parallel for if(ic) schedule(static) reduction(+:top, top2) \
+            reduction(spektrum_argmax:tepe)
+        for (int k = 0; k < nf; k++) {
+            double deger = srd[k];
+            top += deger;
+            top2 += deger * deger;
+            tepe = daha_iyi_tepe(tepe, (SpektrumTepe){ deger, k });
+        }
     }
     int k_en = tepe.indeks;
     double ort = top / nf, std = sqrt(fmax(top2 / nf - ort * ort, 1e-30));
@@ -368,16 +441,29 @@ static void yildiz_ara(const Yildiz *y, const Ayar *a, Aday *c)
 }
 
 /* ------------------------------------------------------------------ tüm paket */
-typedef struct { const Yildiz *y; int m; const Ayar *a; Aday *c; } Is;
+typedef struct { const Yildiz *y; int m; const Ayar *a; Aday *c; const ParalelAyar *pa; } Is;
 
 static void hepsini_isle(void *arg)
 {
     Is *is = arg;
-    /* TODO(OpenMP) [dış paralellik]: yıldız döngüsü. Yıldızların nokta sayısı 1.000 ile 55.000
-     * arasında değişir ve maliyet ~ n × periyot sayısıdır: hangi schedule? */
-    // #pragma omp parallel for schedule(runtime)
-    for (int k = 0; k < is->m; k++)
-        yildiz_ara(&is->y[k], is->a, &is->c[k]);
+    if (is->pa->strateji == TASK) {
+        /* Yıldızlar ve alt görevleri aynı takımı kullanır: iç içe takım yoktur. */
+        #pragma omp parallel
+        #pragma omp single
+        {
+            for (int k = 0; k < is->m; k++) {
+                #pragma omp task firstprivate(k) shared(is)
+                yildiz_ara(&is->y[k], is->a, &is->c[k], is->pa);
+            }
+        }
+    } else if (is->pa->strateji == IC) {
+        for (int k = 0; k < is->m; k++)
+            yildiz_ara(&is->y[k], is->a, &is->c[k], is->pa);
+    } else {
+        #pragma omp parallel for schedule(runtime)
+        for (int k = 0; k < is->m; k++)
+            yildiz_ara(&is->y[k], is->a, &is->c[k], is->pa);
+    }
 }
 
 /* ------------------------------------------------------------------ çıktı ve karşılaştırma */
@@ -434,8 +520,11 @@ static void kullanim(const char *p)
         "  --kutu DK       faz kutusu genişliği, dakika (15)\n"
         "  --detrend G     kayan medyan penceresi, gün (0.75)\n"
         "  --onbin DK      önceden binleme genişliği, dakika (0 = kapalı)\n"
+        "  --strateji AD   dis_static | dis_dynamic | dis_guided | ic | task (task)\n"
+        "  --chunk N       ic stratejisinin dynamic chunk boyu (16)\n"
+        "  --blok N        task stratejisinde periyot blok boyu (128)\n"
         "  --olc           bench.h ile ölç (1 ısınma + 5 tekrar), BENCH_CSV'ye kaydet\n"
-        "  --ref DOSYA     sonucu referans CSV ile karşılaştır (dogru sütunu)\n", p);
+        "  --ref DOSYA     sonucu referans CSV ile karşılaştır (--olc için zorunlu)\n", p);
     exit(1);
 }
 
@@ -443,6 +532,7 @@ int main(int argc, char **argv)
 {
     const char *giris = NULL, *cikis = NULL, *ref = NULL;
     int olc = 0;
+    ParalelAyar pa = { .strateji = TASK, .chunk = 16, .blok = 128 };
     Ayar a = { .pmin = 0.5, .pmax = 13.0, .kutu_gun = 15.0 / 1440, .detrend_gun = 0.75,
                .onbin_gun = 0.0, .qmax = 0.15 };
     for (int i = 1; i < argc; i++) {
@@ -454,10 +544,38 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--kutu") && i + 1 < argc) a.kutu_gun = atof(argv[++i]) / 1440;
         else if (!strcmp(argv[i], "--detrend") && i + 1 < argc) a.detrend_gun = atof(argv[++i]);
         else if (!strcmp(argv[i], "--onbin") && i + 1 < argc) a.onbin_gun = atof(argv[++i]) / 1440;
+        else if (!strcmp(argv[i], "--strateji") && i + 1 < argc) {
+            const char *ad = argv[++i];
+            int s;
+            for (s = DIS_STATIC; s <= TASK; s++)
+                if (!strcmp(ad, strateji_adlari[s])) break;
+            if (s > TASK) kullanim(argv[0]);
+            pa.strateji = (Strateji)s;
+        }
+        else if (!strcmp(argv[i], "--chunk") && i + 1 < argc) pa.chunk = pozitif_tamsayi(argv[++i]);
+        else if (!strcmp(argv[i], "--blok") && i + 1 < argc) pa.blok = pozitif_tamsayi(argv[++i]);
         else if (!strcmp(argv[i], "--olc")) olc = 1;
         else kullanim(argv[0]);
     }
     if (!giris || !cikis) kullanim(argv[0]);
+    if (olc && !ref) {
+        fprintf(stderr, "--olc için --ref DOSYA gereklidir; doğrulanmamış ölçüm kaydedilmez.\n");
+        return 1;
+    }
+
+    /* Her stratejide en fazla bir etkin takım: dış × iç thread çarpımı yok.
+     * Dış schedule ortamdan bağımsız seçilir, böylece CSV etiketiyle eşleşir. */
+    omp_set_dynamic(0);
+    omp_set_max_active_levels(1);
+    if (pa.strateji == DIS_STATIC) omp_set_schedule(omp_sched_static, 0);
+    else if (pa.strateji == DIS_DYNAMIC) omp_set_schedule(omp_sched_dynamic, 1);
+    else if (pa.strateji == DIS_GUIDED) omp_set_schedule(omp_sched_guided, 1);
+
+    char yontem[64];
+    if (pa.strateji == TASK) snprintf(yontem, sizeof yontem, "z4_task_b%d", pa.blok);
+    else if (pa.strateji == IC) snprintf(yontem, sizeof yontem, "ic_dynamic%d", pa.chunk);
+    else snprintf(yontem, sizeof yontem, "%s", strateji_adlari[pa.strateji]);
+    fprintf(stderr, "strateji: %s\n", yontem);
 
     /* Süre ızgarası: 1, 1,5, 2, 3, 4,5, 6 saat (kutu sayısına yuvarlanır, artan sırada). */
     const double saat[] = { 1.0, 1.5, 2.0, 3.0, 4.5, 6.0 };
@@ -475,7 +593,7 @@ int main(int argc, char **argv)
     fprintf(stderr, "%s: %d yıldız, %lld nokta, p = %d\n", giris, m, npt, omp_get_max_threads());
 
     Aday *c = calloc(m, sizeof *c);
-    Is is = { y, m, &a, c };
+    Is is = { y, m, &a, c, &pa };
     double sure;
     if (olc) {
         sure = bench_olc(hepsini_isle, &is);
@@ -491,7 +609,7 @@ int main(int argc, char **argv)
     if (olc) {
         const char *ad = strrchr(giris, '/');
         ad = ad ? ad + 1 : giris;
-        bench_kaydet("kolektif_otegezegen", YONTEM_ADI, ad, sure, "yildiz/s", m / sure, dogru);
+        bench_kaydet("kolektif_otegezegen", yontem, ad, sure, "yildiz/s", m / sure, dogru);
     }
     for (int k = 0; k < m; k++) { free(y[k].t); free(y[k].f); }
     free(y); free(c);
