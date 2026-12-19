@@ -585,7 +585,16 @@ int main(int argc, char **argv)
     if (pa.strateji == TASK) snprintf(yontem, sizeof yontem, "z4_task_b%d", pa.blok);
     else if (pa.strateji == IC) snprintf(yontem, sizeof yontem, "ic_dynamic%d", pa.chunk);
     else snprintf(yontem, sizeof yontem, "%s", strateji_adlari[pa.strateji]);
-    fprintf(stderr, "strateji: %s\n", yontem);
+#ifdef YONTEM_ADI
+    if (strcmp(YONTEM_ADI, yontem) != 0) {
+        fprintf(stderr, "Yontem adi ile strateji uyusmuyor.\n");
+        return 1;
+    }
+    const char *etiket = YONTEM_ADI;
+#else
+    const char *etiket = yontem;
+#endif
+    fprintf(stderr, "strateji: %s\n", etiket);
 
     /* Süre ızgarası: 1, 1,5, 2, 3, 4,5, 6 saat (kutu sayısına yuvarlanır, artan sırada). */
     const double saat[] = { 1.0, 1.5, 2.0, 3.0, 4.5, 6.0 };
@@ -619,7 +628,7 @@ int main(int argc, char **argv)
     if (olc && ref) {
         const char *ad = strrchr(giris, '/');
         ad = ad ? ad + 1 : giris;
-        bench_kaydet("kolektif_otegezegen", yontem, ad, sure, "yildiz/s", m / sure, dogru);
+        bench_kaydet("kolektif_otegezegen", etiket, ad, sure, "yildiz/s", m / sure, dogru);
     }
     for (int k = 0; k < m; k++) { free(y[k].t); free(y[k].f); }
     free(y); free(c);

@@ -10,6 +10,10 @@ all: bls_seri bls_paralel
 bls_seri: bls_seri.c $(BENCH)/bench.h
 	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
 
+ifdef YONTEM_ADI
+bls_paralel: CFLAGS += -DYONTEM_ADI='"$(YONTEM_ADI)"'
+endif
+
 bls_paralel: bls_paralel.c $(BENCH)/bench.h
 	$(CC) $(CFLAGS) -I$(BENCH) -o $@ $< -lm
 
