@@ -1,13 +1,11 @@
-# Ötegezegen Avı: Grup NN Raporu
-
-> Bu dosya bir şablondur. Köşeli parantez içindeki açıklamalar silinip yerine grubun metni yazılmalıdır. Tablolar dışındaki metin toplamda en çok 1500 kelime olmalıdır. Şekiller `sekil/` klasörüne konmalı ve rapora `![Şekil 1](sekil/...)` biçiminde eklenmelidir.
+# Ötegezegen Avı: Grup 05 Raporu
 
 | Alan | Değer |
 |---|---|
-| Grup | NN |
-| Sözcü öğrenci no | 23\*\*\*490 biçiminde |
-| Depo | https://github.com/kullanici/openmp-exoplanet-hunt-grupNN |
-| Gerçek veri | Sektör 61, `grupNN.lcb` |
+| Grup | 05 |
+| Sözcü öğrenci no | 23\*\*\*021 |
+| Depo | https://github.com/Abdullah7567/openmp-exoplanet-hunt-grup05 |
+| Gerçek veri | Sektör 61, `grup05.lcb` |
 
 ## 1. Özet
 
@@ -15,7 +13,9 @@
 
 ## 2. Paralelleştirme stratejisi
 
-[Z1–Z4 adımlarının nasıl gerçeklendiği anlatılmalıdır. Z4 kararı ölçümle gerekçelendirilmelidir: hangi strateji neden seçilmiştir, diğerleri hangi girdide neden geride kalmıştır. Yapılan ileri adımlar (İ1–İ5) belirtilmelidir.]
+**Z1 – Dış paralellik.** Yıldızlar birbirinden bağımsız olduğundan yıldız döngüsü `#pragma omp parallel for schedule(runtime)` ile paralelleştirildi. Yıldızların veri uzunlukları farklı olduğu için yük dağılımını incelemek amacıyla `static`, `dynamic,1` ve `guided` yöntemleri kullanıldı. Her yıldızın sonucu ayrı bir dizi elemanına yazılarak veri yarışı önlendi.
+
+**Z2 – İç paralellik.** Tek yıldızın periyot döngüsü paralelleştirildi. Her thread için paralel bölge içerisinde ayrı `S` ve `C` tamponları oluşturuldu. Periyotların hesaplama maliyetleri farklı olduğundan başlangıçta `dynamic,16` seçildi. Spektrum düzeltme döngüleri de paralelleştirildi ve medyan hesaplamasında thread'e özel tamponlar kullanıldı.
 
 **Z3.** Düzeltilmiş spektrumun toplamı ve kareleri toplamı `reduction(+:top, top2)` ile hesaplandı. En büyük değer ve indeksi `declare reduction` ile birlikte seçildi. Değerler eşitse küçük `k` kazanır. `k_en`, paralel döngü tamamlandıktan sonra belirlenir.
 
@@ -137,11 +137,11 @@ done
 
 | Sürüm | S/N 5–10 | S/N 10–15 | S/N 15–25 | Tümü | Yanlış alarm | Süre (s), p = P_fiz |
 |---|---|---|---|---|---|---|
-| Seri referans | | | | | | — |
-| Paralel (son strateji) | | | | | | |
-| Paralel + `--onbin 10` (İ3) | | | | | | |
+| Seri referans | %44,4 | %86,1 | %85,2 | %76,6 | %1,4 | — |
+| Paralel (son strateji) | %44,4 | %86,1 | %85,2 | %76,6 | %1,4 | Bekleniyor |
+| Paralel + `--onbin 10` (İ3) | — | — | — | — | — | — |
 
-[Paralel sürümün seri sürümle aynı adayları verip vermediği; `--onbin` kullanıldıysa geri bulmadaki değişim.]
+D-dogrulama veri setindeki 240 yıldızın tamamında paralel sürüm seri referansla uyumlu sonuç vermiştir. Her iki sürümde de 124 gezegen sinyalinden 95'i bulunmuş, geri bulma oranı %76,6 olarak hesaplanmıştır. Sinyal içermeyen 70 yıldızdan yalnızca birinde yanlış alarm oluşmuştur. Paralelleştirme işlemi geri bulma oranını değiştirmemiştir.
 
 **Z3 yerel doğruluk kontrolü.** WSL 2 Ubuntu’da GCC 15.2.0 ile derlenen `ic_dynamic16_z3` sürümü `--ref` ile seri referansa karşı kontrol edildi. Hem 1 hem 4 thread ile G1-ffi’de 64/64, G2-karisik’te 8/8 ve G3-uzun’da 1/1 yıldız uyumlu çıktı.
 
@@ -155,13 +155,13 @@ Eşit maksimum ve negatif değer içeren indirgemeler, `parallel for` ve `tasklo
 
 | Alan | Sentetik prova | Gerçek sektör |
 |---|---|---|
-| Grup / sektör | | |
-| Dilimdeki TIC sayısı / indirilen / atlanan | | — |
-| Toplam nokta sayısı | | |
-| Süre (s), p = P_fiz | | |
-| Güçlü aday sayısı | | |
-| Bilinen TOI geri bulma (bulunan / dilimdeki) | | |
-| `yanlis_pozitif_adayi` / `incelenecek` | | |
+| Grup / sektör | Grup 05 / Sentetik | Grup 05 / Sektör 61 |
+| Dilimdeki TIC sayısı / indirilen / atlanan | 100 / 100 / 0 | 719 yıldız |
+| Toplam nokta sayısı | 1.669.280 | 11.209.605 |
+| Süre (s), p = P_fiz | Bekleniyor | Bekleniyor |
+| Güçlü aday sayısı | 60 | Bekleniyor |
+| Bilinen TOI geri bulma (bulunan / dilimdeki) | 35/40 (%87,5) | Bekleniyor |
+| `yanlis_pozitif_adayi` / `incelenecek` | 9 / 20 | Bekleniyor |
 
 **Tablo 9. İnceleme formları özeti**
 
@@ -180,14 +180,18 @@ Eşit maksimum ve negatif değer içeren indirgemeler, `parallel for` ve `tasklo
 
 **Tablo 10. Görev dağılımı**
 
-| Öğrenci (ad, no: ilk 2 ve son 3 hane, ör. 23\*\*\*490) | Üstlendiği adımlar (Z/İ) | Ortak işe katkısı (indirme, prova, inceleme) |
+| Öğrenci (Ad Soyad / No) | Üstlendiği adımlar | Ortak işe katkısı |
 |---|---|---|
-| | | |
-| | | |
-| | | |
+| Abdullah Alrayyis – 23\*\*\*021 | Z1, Z2 | Grup sözcülüğü, dış ve iç paralellik, veri indirme, doğrulama, sentetik prova ve raporlama |
+| Tarık Hilal – 23\*\*\*774 | Z3 | Paralel indirgeme, argmax işlemi ve doğruluk kontrolü |
+| Habib Sultani – 22\*\*\*001 | Z4 | Task ve taskloop stratejisi, yöntemlerin bütünleştirilmesi ve doğruluk testleri |
 
 ## 9. Hazır kod ve yapay zekâ beyanı
 
-[Hazır koddan ya da yapay zekâ araçlarından alınan her parça burada belirtilmelidir: hangi dosya, hangi kısım, hangi araç. Kullanılmadıysa "Kullanılmamıştır." yazılmalıdır.]
+- **Abdullah Alrayyis (Z1–Z2):** `kod/bls_paralel.c` dosyasındaki dış ve iç paralellik, thread'e özel tamponlar, parametre kontrolleri, ölçüm düzenlemeleri, `kod/Makefile` değişiklikleri, test komutları ve `RAPOR.md` dosyasının hazırlanmasında OpenAI ChatGPT kullanılmıştır.
 
-Z4 kapsamında `kod/bls_paralel.c` içindeki görev stratejisi, yöntem seçimi ve ölçüm etiketi; `kod/Makefile` etiket düzeltmesi ve bu raporun Z4 açıklamaları OpenAI Codex yardımıyla hazırlanmıştır. Bu beyan diğer üyelerin çalışmalarını kapsamaz.
+- **Tarık Hilal (Z3):** `kod/bls_paralel.c` dosyasındaki toplam ve kareler toplamı indirgemeleri, kullanıcı tanımlı argmax indirgemesi ve eşitlik durumunun yönetiminde OpenAI ChatGPT kullanılmıştır.
+
+- **Habib Sultani (Z4):** `kod/bls_paralel.c` içindeki görev stratejisi, yöntem seçimi ve ölçüm etiketi, `kod/Makefile` etiket düzeltmesi ve raporun Z4 açıklamalarında OpenAI Codex kullanılmıştır.
+
+Paralel sürüm, ders kapsamında sağlanan `kod/bls_seri.c` referans kodu temel alınarak geliştirilmiştir.
