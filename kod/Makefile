@@ -40,7 +40,7 @@ dogrula: bls_seri kucuk.lcb
 	$(PY) degerlendir.py --aday kucuk_seri.csv --gercek kucuk_gercek.csv
 
 clean:
-	rm -f bls_seri *.o
+	rm -f bls_seri bls_paralel *.o
 
 temizle: clean
 	rm -f *.lcb *_gercek.csv *_toi.csv *_seri.csv

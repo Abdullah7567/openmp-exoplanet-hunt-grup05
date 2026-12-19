@@ -531,7 +531,7 @@ static void kullanim(const char *p)
 int main(int argc, char **argv)
 {
     const char *giris = NULL, *cikis = NULL, *ref = NULL;
-    int olc = 0;
+    int olc = 0, chunk_verildi = 0, blok_verildi = 0;
     ParalelAyar pa = { .strateji = TASK, .chunk = 16, .blok = 128 };
     Ayar a = { .pmin = 0.5, .pmax = 13.0, .kutu_gun = 15.0 / 1440, .detrend_gun = 0.75,
                .onbin_gun = 0.0, .qmax = 0.15 };
@@ -552,13 +552,23 @@ int main(int argc, char **argv)
             if (s > TASK) kullanim(argv[0]);
             pa.strateji = (Strateji)s;
         }
-        else if (!strcmp(argv[i], "--chunk") && i + 1 < argc) pa.chunk = pozitif_tamsayi(argv[++i]);
-        else if (!strcmp(argv[i], "--blok") && i + 1 < argc) pa.blok = pozitif_tamsayi(argv[++i]);
+        else if (!strcmp(argv[i], "--chunk") && i + 1 < argc) { pa.chunk = pozitif_tamsayi(argv[++i]); chunk_verildi = 1; }
+        else if (!strcmp(argv[i], "--blok") && i + 1 < argc) { pa.blok = pozitif_tamsayi(argv[++i]); blok_verildi = 1; }
         else if (!strcmp(argv[i], "--olc")) olc = 1;
         else kullanim(argv[0]);
     }
     if (!giris || !cikis) kullanim(argv[0]);
-    if (olc && !ref) {
+    if (chunk_verildi && pa.strateji != IC) {
+        fprintf(stderr, "--chunk sadece ic stratejisinde kullanilir.\n");
+        return 1;
+    }
+    if (blok_verildi && pa.strateji != TASK) {
+        fprintf(stderr, "--blok sadece task stratejisinde kullanilir.\n");
+        return 1;
+    }
+    const char *dosya = strrchr(giris, '/');
+    dosya = dosya ? dosya + 1 : giris;
+    if (olc && !ref && strcmp(dosya, "grup05.lcb") != 0) {
         fprintf(stderr, "--olc için --ref DOSYA gereklidir; doğrulanmamış ölçüm kaydedilmez.\n");
         return 1;
     }
@@ -606,7 +616,7 @@ int main(int argc, char **argv)
     int dogru = ref ? ref_karsilastir(ref, c, m) : 1;
     fprintf(stderr, "süre: %.3f s  (%.2f yıldız/s)\n", sure, m / sure);
 
-    if (olc) {
+    if (olc && ref) {
         const char *ad = strrchr(giris, '/');
         ad = ad ? ad + 1 : giris;
         bench_kaydet("kolektif_otegezegen", yontem, ad, sure, "yildiz/s", m / sure, dogru);
