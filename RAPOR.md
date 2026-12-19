@@ -165,10 +165,10 @@ Eşit maksimum ve negatif değer içeren indirgemeler, `parallel for` ve `tasklo
 
 **Tablo 9. İnceleme formları özeti**
 
-| TIC | Periyot (g) | Derinlik (ppm) | SDE | Bayraklar | Grubun kararı | Diğer grubun kararı |
-|---|---|---|---|---|---|---|
-| | | | | | | |
-| | | | | | | |
+| TIC | Periyot (g) | Derinlik (ppm) | SDE | Bayraklar | Grubun kararı |
+|---|---|---|---|---|---|
+| | | | | | |
+| | | | | | |
 
 [Dilimde öne çıkan adaylar ve inceleme formlarındaki kararların gerekçesi.]
 
